@@ -24,7 +24,7 @@ function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Landing/>} />
+          <Route path="/" element={<V2Home/>} />
           <Route path="/contact" element={<Contact/>} />
           <Route path="/services" element={<Services/>} />
           <Route path="/v2" element={<V2Home/>} />
