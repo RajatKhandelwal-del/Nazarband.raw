@@ -14,44 +14,44 @@ export const BRAND = {
 }
 
 export const NAV = [
-  { label: "Home", to: "/v2" },
+  { label: "Home", to: "/" },
   {
     label: "Portfolio",
-    to: "/v2/portfolio",
+    to: "/portfolio",
     children: [
-      { label: "Portfolio", to: "/v2/portfolio" },
-      { label: "Single Portfolio", to: "/v2/portfolio/the-mind-of-street" },
+      { label: "Portfolio", to: "/portfolio" },
+      { label: "Single Portfolio", to: "/portfolio/the-mind-of-street" },
     ],
   },
   {
     label: "Services",
-    to: "/v2/services",
+    to: "/services",
     children: [
-      { label: "Services", to: "/v2/services" },
-      { label: "Single Service", to: "/v2/services/wedding-moment" },
+      { label: "Services", to: "/services" },
+      { label: "Single Service", to: "/services/wedding-moment" },
     ],
   },
   {
     label: "Workshops",
-    to: "/v2/workshops",
+    to: "/workshops",
     children: [
-      { label: "Workshops", to: "/v2/workshops" },
-      { label: "Single Workshop", to: "/v2/workshops/lifestyle-photography" },
+      { label: "Workshops", to: "/workshops" },
+      { label: "Single Workshop", to: "/workshops/lifestyle-photography" },
     ],
   },
   {
     label: "Pages",
     children: [
-      { label: "About Us", to: "/v2/about" },
-      { label: "Work Process", to: "/v2/process" },
-      { label: "Blog", to: "/v2/blog" },
-      { label: "Single Post", to: "/v2/blog/how-to-do-panning-photography" },
-      { label: "Gallery", to: "/v2/gallery" },
-      { label: "Pricing", to: "/v2/pricing" },
-      { label: "Testimonials", to: "/v2/testimonials" },
-      { label: "FAQs", to: "/v2/faqs" },
-      { label: "Contact", to: "/v2/contact" },
-      { label: "404 Page", to: "/v2/not-found-demo" },
+      { label: "About Us", to: "/about" },
+      { label: "Work Process", to: "/process" },
+      { label: "Blog", to: "/blog" },
+      { label: "Single Post", to: "/blog/how-to-do-panning-photography" },
+      { label: "Gallery", to: "/gallery" },
+      { label: "Pricing", to: "/pricing" },
+      { label: "Testimonials", to: "/testimonials" },
+      { label: "FAQs", to: "/faqs" },
+      { label: "Contact", to: "/contact" },
+      { label: "404 Page", to: "/not-found-demo" },
     ],
   },
 ]

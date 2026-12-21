@@ -23,7 +23,7 @@ export function Tone({ as: Tag = "h2", text, className = "" }) {
   )
 }
 
-export function BookButton({ to = "/v2/contact", children = "Book Now", icon = true, className = "" }) {
+export function BookButton({ to = "/contact", children = "Book Now", icon = true, className = "" }) {
   return (
     <Link to={to} className={`v2-btn ${className}`}>
       {icon && <Send size={15} aria-hidden="true" />}
@@ -153,7 +153,7 @@ export function ServiceCards({ items, cols = 3 }) {
           <ServiceIcon name={s.icon} />
           <Tone as="h3" text={s.title} className="v2-h3" />
           <p>{s.text}</p>
-          <TextLink to={`/v2/services/${s.slug}`}>View Service</TextLink>
+          <TextLink to={`/services/${s.slug}`}>View Service</TextLink>
         </li>
       ))}
     </ul>
@@ -188,7 +188,7 @@ export function PricingCards({ plans, pick }) {
 export function PostCard({ post, image, variant = "overlay" }) {
   if (variant === "overlay") {
     return (
-      <Link to={`/v2/blog/${post.slug}`} className="v2-post">
+      <Link to={`/blog/${post.slug}`} className="v2-post">
         <img src={image} alt="" loading="lazy" />
         <span className="v2-post__text">
           <span className="v2-post__cat">{post.category}</span>
@@ -199,15 +199,15 @@ export function PostCard({ post, image, variant = "overlay" }) {
   }
   return (
     <article className="v2-blogcard">
-      <Link to={`/v2/blog/${post.slug}`} className="v2-blogcard__img">
+      <Link to={`/blog/${post.slug}`} className="v2-blogcard__img">
         <img src={image} alt="" loading="lazy" />
       </Link>
       <div className="v2-blogcard__body">
         <h3>
-          <Link to={`/v2/blog/${post.slug}`}>{post.title}</Link>
+          <Link to={`/blog/${post.slug}`}>{post.title}</Link>
         </h3>
         <p>{post.excerpt}</p>
-        <Link to={`/v2/blog/${post.slug}`} className="v2-readmore">
+        <Link to={`/blog/${post.slug}`} className="v2-readmore">
           Read more…
         </Link>
       </div>

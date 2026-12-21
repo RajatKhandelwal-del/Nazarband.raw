@@ -234,10 +234,10 @@ export function AccountView({ lib, forceReset }) {
             ))}
           </ul>
           <div className="v2a-links">
-            <Link to="/v2" className="v2a-link" target="_blank">
+            <Link to="/" className="v2a-link" target="_blank">
               Open the site <ExternalLink size={14} aria-hidden="true" />
             </Link>
-            <Link to="/v2/gallery" className="v2a-link" target="_blank">
+            <Link to="/gallery" className="v2a-link" target="_blank">
               Open the gallery <ExternalLink size={14} aria-hidden="true" />
             </Link>
           </div>

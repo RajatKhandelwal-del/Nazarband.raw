@@ -72,7 +72,7 @@ export function V2NotFound() {
           <p className="v2-404__num">404</p>
           <Tone text="Page *not found*" />
           <p>The page you were looking for has moved or never existed. Try the home page instead.</p>
-          <BookButton to="/v2" icon={false}>
+          <BookButton to="/" icon={false}>
             Back to Home
           </BookButton>
         </div>

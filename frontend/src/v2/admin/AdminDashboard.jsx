@@ -48,7 +48,7 @@ function Dashboard() {
 
       <header className="v2a-top">
         <div className="v2a-top__inner">
-          <Link to="/v2" className="v2a-logo" aria-label="Nazarband site">
+          <Link to="/" className="v2a-logo" aria-label="Nazarband site">
             <img src="/watermark.png" alt="Nazarband" />
           </Link>
 
@@ -69,7 +69,7 @@ function Dashboard() {
           </nav>
 
           <div className="v2a-top__side">
-            <Link to="/v2/gallery" target="_blank" className="v2a-link">
+            <Link to="/gallery" target="_blank" className="v2a-link">
               View site <ExternalLink size={14} aria-hidden="true" />
             </Link>
             <button type="button" className="v2a-iconbtn" onClick={logout} aria-label="Sign out" title="Sign out">

@@ -18,7 +18,7 @@ export function V2Portfolio() {
               <p className="v2-work__eyebrow">{w.eyebrow}</p>
               <Tone text={w.title} />
               <p>{w.text}</p>
-              <TextLink to={`/v2/portfolio/${w.slug}`}>View Work</TextLink>
+              <TextLink to={`/portfolio/${w.slug}`}>View Work</TextLink>
             </div>
             <div className={`v2-cluster v2-cluster--${CLUSTERS[i % 3]}`}>
               {Array.from({ length: i % 3 === 1 ? 5 : 4 }, (_, k) => (
@@ -49,7 +49,7 @@ export function V2PortfolioSingle() {
             A three-day shoot across one city, planned around the light at the start and end of each day. We wanted the
             clothes and the streets to feel like they belonged together, so every location was chosen before a single outfit.
           </p>
-          <TextLink to="/v2/contact">Visit Website</TextLink>
+          <TextLink to="/contact">Visit Website</TextLink>
         </div>
         <div className="v2-single__imgs">
           {ratios.map((r, i) => (

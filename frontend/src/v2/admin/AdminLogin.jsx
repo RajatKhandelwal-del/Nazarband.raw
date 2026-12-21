@@ -17,7 +17,7 @@ export function V2AdminGuard({ children }) {
       </div>
     )
   }
-  if (!session) return <Navigate to="/v2/admin/login" replace />
+  if (!session) return <Navigate to="/admin/login" replace />
   return children
 }
 
@@ -32,7 +32,7 @@ export default function V2AdminLogin() {
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    if (session) navigate("/v2/admin", { replace: true })
+    if (session) navigate("/admin", { replace: true })
   }, [session, navigate])
 
   const submit = async (e) => {
@@ -49,7 +49,7 @@ export default function V2AdminLogin() {
             : friendlyError(err)
         )
       } else {
-        navigate("/v2/admin", { replace: true })
+        navigate("/admin", { replace: true })
       }
     } catch (err) {
       setError(friendlyError(err))
@@ -67,7 +67,7 @@ export default function V2AdminLogin() {
     }
     setBusy(true)
     const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/v2/admin`,
+      redirectTo: `${window.location.origin}/admin`,
     })
     setBusy(false)
     if (err) setError(friendlyError(err))
@@ -134,7 +134,7 @@ export default function V2AdminLogin() {
             <button type="button" className="v2a-link" onClick={forgot} disabled={busy}>
               Forgot your password?
             </button>
-            <Link to="/v2" className="v2a-link">
+            <Link to="/" className="v2a-link">
               Back to the site
             </Link>
           </div>

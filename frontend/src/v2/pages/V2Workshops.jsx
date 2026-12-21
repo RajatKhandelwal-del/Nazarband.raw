@@ -83,7 +83,7 @@ export function V2Workshops() {
               <div className="v2-wcard__body">
                 <h3 className="v2-h3">{w.title}</h3>
                 <p>{w.text}</p>
-                <Link to={`/v2/workshops/${w.slug}`} className="v2-btn">
+                <Link to={`/workshops/${w.slug}`} className="v2-btn">
                   Workshop Details
                 </Link>
               </div>
@@ -109,7 +109,7 @@ export function V2Workshops() {
                 <div className="v2-wgrid__body">
                   <h3 className="v2-h3">{w.title}</h3>
                   <p>{w.text}</p>
-                  <Link to={`/v2/workshops/${w.slug}`} className="v2-btn">
+                  <Link to={`/workshops/${w.slug}`} className="v2-btn">
                     Workshop Details
                   </Link>
                 </div>

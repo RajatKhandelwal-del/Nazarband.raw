@@ -146,7 +146,7 @@ export default function V2Home() {
               <h3 className="v2-h3">{w.title}</h3>
               <p>{w.text}</p>
               <div>
-                <TextLink to={`/v2/portfolio/${w.slug}`}>View Work</TextLink>
+                <TextLink to={`/portfolio/${w.slug}`}>View Work</TextLink>
               </div>
             </div>
             <img src={pick(i + 4, "square").url} alt="" loading="lazy" />
@@ -177,7 +177,7 @@ export default function V2Home() {
               Every frame starts with a conversation. We learn what matters to you, then wait patiently for the light and the
               moment to arrive together. The result is a set of photographs that feel like you, on your best and most honest day.
             </p>
-            <TextLink to="/v2/about">About Us</TextLink>
+            <TextLink to="/about">About Us</TextLink>
           </div>
         </div>
       </section>
@@ -189,7 +189,7 @@ export default function V2Home() {
             <Tone text="Our *services*" />
           </header>
           <ServiceCards items={SERVICES.slice(0, 3)} />
-          <Link to="/v2/services" className="v2-btn v2-allservices">
+          <Link to="/services" className="v2-btn v2-allservices">
             View All Services <ChevronRight size={15} aria-hidden="true" />
           </Link>
         </div>

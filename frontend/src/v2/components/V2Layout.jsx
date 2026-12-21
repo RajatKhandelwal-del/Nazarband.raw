@@ -8,7 +8,7 @@ import "../v2.css"
 
 export function Logo() {
   return (
-    <Link to="/v2" className="v2-logo" aria-label={`${BRAND.name} home`}>
+    <Link to="/" className="v2-logo" aria-label={`${BRAND.name} home`}>
       <img src="/watermark.png" alt={BRAND.name} />
     </Link>
   )
@@ -51,7 +51,7 @@ function Header() {
               </li>
             ))}
           </ul>
-          <Link to="/v2/contact" className="v2-btn v2-nav__book" onClick={() => setOpen(false)}>
+          <Link to="/contact" className="v2-btn v2-nav__book" onClick={() => setOpen(false)}>
             <Send size={15} aria-hidden="true" /> Book Now
           </Link>
         </nav>
@@ -148,7 +148,7 @@ function Footer() {
             ))}
             <li>
               <ChevronRight size={15} aria-hidden="true" />
-              <Link to="/v2/contact">Contact Us</Link>
+              <Link to="/contact">Contact Us</Link>
             </li>
           </ul>
         </div>

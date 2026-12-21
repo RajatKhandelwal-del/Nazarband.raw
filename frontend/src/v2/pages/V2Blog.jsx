@@ -45,7 +45,7 @@ export function V2Post() {
         {POST_BODY.map((t) => (
           <p key={t}>{t}</p>
         ))}
-        <TextLink to="/v2/blog">Back to Blog</TextLink>
+        <TextLink to="/blog">Back to Blog</TextLink>
       </article>
       <div className="v2-container" style={{ paddingBottom: 90 }}>
         <header className="v2-center-title">
@@ -57,7 +57,7 @@ export function V2Post() {
           ))}
         </div>
       </div>
-      <p className="v2-sr"><Link to="/v2">Home</Link></p>
+      <p className="v2-sr"><Link to="/">Home</Link></p>
     </V2Layout>
   )
 }

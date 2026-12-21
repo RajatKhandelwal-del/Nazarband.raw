@@ -1,10 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Landing from "./pages/Landing";
-import Contact from "./pages/Contact";
-import Services from "./pages/Services";
-import AdminLogin from "./pages/AdminLogin";
-import AdminDashboard from "./pages/AdminDashboard";
-import ProtectedRoute from "./components/ProtectedRoute";
+import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "./lib/AuthContext";
 // v2 — Iconi-style redesign (see BLUEPRINT-iconi-v2.md at the repo root)
 import V2Home from "./v2/pages/V2Home";
@@ -25,47 +19,42 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<V2Home/>} />
-          <Route path="/contact" element={<Contact/>} />
-          <Route path="/services" element={<Services/>} />
-          <Route path="/v2" element={<V2Home/>} />
-          <Route path="/v2/gallery" element={<V2Gallery/>} />
-          <Route path="/v2/contact" element={<V2Contact/>} />
-          <Route path="/v2/portfolio" element={<V2Portfolio/>} />
-          <Route path="/v2/portfolio/:slug" element={<V2PortfolioSingle/>} />
-          <Route path="/v2/services" element={<V2Services/>} />
-          <Route path="/v2/services/:slug" element={<V2ServiceSingle/>} />
-          <Route path="/v2/workshops" element={<V2Workshops/>} />
-          <Route path="/v2/workshops/:slug" element={<V2WorkshopSingle/>} />
-          <Route path="/v2/about" element={<V2About/>} />
-          <Route path="/v2/process" element={<V2Process/>} />
-          <Route path="/v2/blog" element={<V2Blog/>} />
-          <Route path="/v2/blog/:slug" element={<V2Post/>} />
-          <Route path="/v2/pricing" element={<V2Pricing/>} />
-          <Route path="/v2/testimonials" element={<V2Testimonials/>} />
-          <Route path="/v2/faqs" element={<V2Faqs/>} />
-          <Route path="/v2/admin/login" element={<V2AdminLogin/>} />
+          <Route path="/gallery" element={<V2Gallery/>} />
+          <Route path="/contact" element={<V2Contact/>} />
+          <Route path="/portfolio" element={<V2Portfolio/>} />
+          <Route path="/portfolio/:slug" element={<V2PortfolioSingle/>} />
+          <Route path="/services" element={<V2Services/>} />
+          <Route path="/services/:slug" element={<V2ServiceSingle/>} />
+          <Route path="/workshops" element={<V2Workshops/>} />
+          <Route path="/workshops/:slug" element={<V2WorkshopSingle/>} />
+          <Route path="/about" element={<V2About/>} />
+          <Route path="/process" element={<V2Process/>} />
+          <Route path="/blog" element={<V2Blog/>} />
+          <Route path="/blog/:slug" element={<V2Post/>} />
+          <Route path="/pricing" element={<V2Pricing/>} />
+          <Route path="/testimonials" element={<V2Testimonials/>} />
+          <Route path="/faqs" element={<V2Faqs/>} />
+          <Route path="/admin/login" element={<V2AdminLogin/>} />
           <Route
-            path="/v2/admin"
+            path="/admin"
             element={
               <V2AdminGuard>
                 <V2AdminDashboard/>
               </V2AdminGuard>
             }
           />
-          <Route path="/v2/*" element={<V2NotFound/>} />
-          <Route path="/admin/login" element={<AdminLogin/>} />
-          <Route
-            path="/admin"
-            element={
-              <ProtectedRoute>
-                <AdminDashboard/>
-              </ProtectedRoute>
-            }
-          />
+          <Route path="/v2" element={<Navigate to="/" replace />} />
+          <Route path="/v2/*" element={<V2LegacyRedirect/>} />
+          <Route path="*" element={<V2NotFound/>} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
   );
+}
+
+function V2LegacyRedirect() {
+  const destination = window.location.pathname.replace(/^\/v2(?=\/|$)/, "") || "/"
+  return <Navigate to={`${destination}${window.location.search}${window.location.hash}`} replace />
 }
 
 export default App
