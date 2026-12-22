@@ -14,7 +14,7 @@ import {
   PostCard,
 } from "../components/Blocks"
 import { usePhotoPool } from "../hooks/useV2Photos"
-import { MARQUEE_WORDS, STORY_TEXT, WORKS, SERVICES, POSTS } from "../data/dummy"
+import { MARQUEE_WORDS, STORY_TEXT, SERVICES, POSTS } from "../data/dummy"
 
 const reducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -135,23 +135,6 @@ export default function V2Home() {
             ))}
           </div>
         </div>
-      </section>
-
-      {/* ───────── Three works ───────── */}
-      <section className="v2-works3" aria-label="Featured series">
-        {WORKS.map((w, i) => (
-          <article key={w.title} className="v2-bcard">
-            <div className="v2-bcard__text">
-              <p className="v2-bcard__eyebrow">{w.eyebrow}</p>
-              <h3 className="v2-h3">{w.title}</h3>
-              <p>{w.text}</p>
-              <div>
-                <TextLink to={`/portfolio/${w.slug}`}>View Work</TextLink>
-              </div>
-            </div>
-            <img src={pick(i + 4, "square").url} alt="" loading="lazy" />
-          </article>
-        ))}
       </section>
 
       {/* ───────── Marquee ───────── */}
