@@ -16,14 +16,6 @@ export const BRAND = {
 export const NAV = [
   { label: "Home", to: "/" },
   {
-    label: "Portfolio",
-    to: "/portfolio",
-    children: [
-      { label: "Portfolio", to: "/portfolio" },
-      { label: "Single Portfolio", to: "/portfolio/the-mind-of-street" },
-    ],
-  },
-  {
     label: "Services",
     to: "/services",
     children: [
@@ -74,12 +66,6 @@ export const MARQUEE_WORDS = ["Memory", "Journey", "Life", "Nature", "Fashion", 
 export const STORY_TEXT = [
   "We started Nazarband with one camera and a simple rule: shoot what people feel, not what they pose. Every session begins with a conversation, so by the time we pick up the camera we already know the story we want to tell.",
   "Weddings, portraits, products and films all get the same patience. We scout the light, we wait for the moment, and we edit by hand so your gallery looks like you remember the day.",
-]
-
-export const WORKS = [
-  { eyebrow: "Abstract", title: "Ivy Bloom", text: "A study in soft light and slow movement, shot over a single quiet afternoon.", slug: "the-mind-of-street" },
-  { eyebrow: "Conceptual", title: "Sunday Light", text: "Portraits built around one window, one lamp and a lot of patience.", slug: "the-mind-of-street" },
-  { eyebrow: "Minimal", title: "Time's Tale", text: "Small everyday scenes, framed tightly so the details do the talking.", slug: "the-mind-of-street" },
 ]
 
 export const SERVICES = [
@@ -217,12 +203,6 @@ export const PROCESS_STEPS = [
   { title: "Casting & style", text: "We settle on wardrobe, props and mood, so the look of the shoot is agreed before the day." },
   { title: "Photo & video shoot", text: "We shoot calmly and thoroughly, guiding you where needed and staying out of the way when not." },
   { title: "Edit & processing", text: "Selecting, grading and retouching by hand. You receive a finished gallery in about two weeks." },
-]
-
-export const PORTFOLIO = [
-  { slug: "the-mind-of-street", eyebrow: "Abstract", title: "World *Top* Farewell", text: "A long weekend on a mountain road, photographed at the edges of the day. Quiet people, big landscapes, very little talking." },
-  { slug: "the-mind-of-street", eyebrow: "Minimal", title: "Friday *Sun*", text: "Small, warm scenes from a single neighbourhood on a single afternoon, edited to feel like a memory." },
-  { slug: "the-mind-of-street", eyebrow: "Nature", title: "Winter *Bloom*", text: "Studio portraits and still lifes inspired by the first cold weeks of the year." },
 ]
 
 // ───────────────────────────── placeholder photos ─────────────────────────────

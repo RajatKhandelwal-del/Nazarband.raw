@@ -4,7 +4,6 @@ import { AuthProvider } from "./lib/AuthContext";
 import V2Home from "./v2/pages/V2Home";
 import V2Gallery from "./v2/pages/V2Gallery";
 import V2Contact from "./v2/pages/V2Contact";
-import { V2Portfolio, V2PortfolioSingle } from "./v2/pages/V2Portfolio";
 import { V2Services, V2ServiceSingle } from "./v2/pages/V2Services";
 import { V2Workshops, V2WorkshopSingle } from "./v2/pages/V2Workshops";
 import { V2About, V2Process } from "./v2/pages/V2About";
@@ -21,8 +20,6 @@ function App() {
           <Route path="/" element={<V2Home/>} />
           <Route path="/gallery" element={<V2Gallery/>} />
           <Route path="/contact" element={<V2Contact/>} />
-          <Route path="/portfolio" element={<V2Portfolio/>} />
-          <Route path="/portfolio/:slug" element={<V2PortfolioSingle/>} />
           <Route path="/services" element={<V2Services/>} />
           <Route path="/services/:slug" element={<V2ServiceSingle/>} />
           <Route path="/workshops" element={<V2Workshops/>} />
