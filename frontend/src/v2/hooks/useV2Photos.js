@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { DUMMY_PHOTOS, placeholder } from "../data/dummy"
-import { loadLibrary, showsIn } from "../lib/photoStore"
+import { PLACEMENT_ROOM, chosenFor, loadLibrary, showsIn } from "../lib/photoStore"
 
 // If Supabase hasn't answered by then, stop waiting and show placeholders.
 // (supabase-js retries failed requests with backoff, which can take several seconds.)
@@ -65,22 +65,76 @@ export function usePhotoPool() {
 
   const pick = useCallback(
     (i, ratio = "portrait", slot = null) => {
+      if (loading) return { url: null, title: "" } // blank frame, not a flash of placeholders
       if (!real.length) {
         const p = placeholder(i, ratio)
-        return { url: p.url, title: "" }
+        return { url: p.url, title: "", isPlaceholder: true }
       }
       const inSlot = slot ? real.filter((p) => showsIn(p, slot)) : real
-      const pool = inSlot.length ? inSlot : real
+      let pool = inSlot.length ? inSlot : real
+      if (slot === "banner") {
+        // wide frames need wide photos: a cropped portrait turns into a blurry close-up
+        const wide = pool.filter((p) => p.width / p.height > 1.3)
+        if (wide.length) pool = wide
+      }
       const wanted = ratio === "landscape" ? "landscape" : ratio === "square" ? "square" : "portrait"
+      const picked = slot ? pool.filter((p) => chosenFor(p, slot)) : [] // the admin's choices always lead
+      const rest = pool.filter((p) => !picked.includes(p))
       const ordered = [
-        ...pool.filter((p) => !p.orientation || p.orientation === wanted),
-        ...pool.filter((p) => p.orientation && p.orientation !== wanted),
+        ...picked,
+        ...rest.filter((p) => !p.orientation || p.orientation === wanted),
+        ...rest.filter((p) => p.orientation && p.orientation !== wanted),
       ]
       const p = ordered[((i % ordered.length) + ordered.length) % ordered.length]
-      return { url: p.url, title: p.title }
+      return p
+    },
+    [real, loading]
+  )
+
+  // Hero: photos the admin chose for the slideshow. If nobody has chosen yet, lead with the work
+  // that only this studio does (light painting, shutter drag), then fill up with landscapes.
+  const hero = useMemo(() => {
+    const chosen = real.filter((p) => chosenFor(p, "hero"))
+    if (chosen.length) return chosen.slice(0, PLACEMENT_ROOM.hero)
+    const titled = (re) => real.filter((p) => !p.hidden && re.test(p.title ?? ""))
+    const light = titled(/light\s*paint/i).reverse()
+    const shutter = titled(/shutter\s*drag/i).reverse()
+    const lead = Array.from({ length: Math.max(light.length, shutter.length) }, (_, i) => [light[i], shutter[i]]).flat().filter(Boolean)
+    if (lead.length < 2) return null
+    const rest = real.filter((p) => !p.hidden && !lead.includes(p) && p.width / p.height > 1.3)
+    return [...lead, ...rest].slice(0, 5)
+  }, [real])
+
+  // n photos spread evenly over the library, so a row shows its range and not one shoot
+  const spread = useCallback(
+    (n, slot) => {
+      const inSlot = real.filter((p) => showsIn(p, slot))
+      const curated = [...inSlot.filter((p) => chosenFor(p, slot)), ...inSlot.filter((p) => p.is_featured && !chosenFor(p, slot))].slice(0, PLACEMENT_ROOM[slot])
+      const others = inSlot.filter((p) => !curated.includes(p))
+      const gap = Math.max(0, n - curated.length)
+      if (curated.length >= 4) return curated
+      if (others.length <= gap) return [...curated, ...others]
+      return [...curated, ...Array.from({ length: gap }, (_, i) => others[Math.floor(((i + 0.5) * others.length) / gap)])]
     },
     [real]
   )
 
-  return { pick, real, loading }
+  // n photos for a home page spot: chosen ones first, then starred, then the rest starting at `offset`
+  // so neighbouring sections don't open with the same picture. Null while there are no real photos.
+  const lineup = useCallback(
+    (n, slot, offset = 0) => {
+      const inSlot = real.filter((p) => showsIn(p, slot))
+      if (!inSlot.length) return null
+      const chosen = inSlot.filter((p) => chosenFor(p, slot))
+      const starred = inSlot.filter((p) => p.is_featured && !chosen.includes(p))
+      const rest = inSlot.filter((p) => !chosen.includes(p) && !p.is_featured)
+      const at = rest.length ? offset % rest.length : 0
+      return [...chosen, ...starred, ...rest.slice(at), ...rest.slice(0, at)].slice(0, n)
+    },
+    [real]
+  )
+
+  const byFile = useCallback((id) => real.find((p) => !p.hidden && p.fileId === id), [real])
+
+  return { pick, real, loading, hero, spread, lineup, byFile }
 }

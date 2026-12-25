@@ -1,3 +1,4 @@
+import Photo from "../components/Photo"
 import V2Layout from "../components/V2Layout"
 import { PageBanner, Tone, ServiceCards, PricingCards, Testimonials, Counters, Cta } from "../components/Blocks"
 import { usePhotoPool } from "../hooks/useV2Photos"
@@ -7,11 +8,11 @@ export function V2Services() {
   const { pick } = usePhotoPool()
   return (
     <V2Layout>
-      <PageBanner title="Our *services*" subtitle="What we do" image={pick(4, "portrait", "banner").url} tall />
+      <PageBanner title="Our *services*" subtitle="What we do" image={pick(4, "portrait", "banner")} tall />
       <section className="v2-container v2-section">
         <ServiceCards items={SERVICES} cols={2} />
       </section>
-      <Cta image={pick(6, "landscape", "banner").url} />
+      <Cta image={pick(6, "landscape", "banner")} />
       <section className="v2-process">
         <div className="v2-container v2-process__grid">
           <div className="v2-process__col v2-process__col--l">
@@ -23,7 +24,7 @@ export function V2Services() {
               </div>
             ))}
           </div>
-          <img className="v2-process__photo" src={pick(2, "portrait").url} alt="" loading="lazy" />
+          <Photo className="v2-process__photo" photo={pick(2, "portrait")} alt="" loading="lazy" />
           <div className="v2-process__col">
             {PROCESS.slice(2).map((s, i) => (
               <div key={s.title} className="v2-process__item">
@@ -45,10 +46,10 @@ export function V2ServiceSingle() {
   const { pick } = usePhotoPool()
   return (
     <V2Layout>
-      <PageBanner title="Wedding *moment*" subtitle="Wedding session" image={pick(0, "portrait", "banner").url} />
+      <PageBanner title="Wedding *moment*" subtitle="Wedding session" image={pick(0, "portrait", "banner")} />
       <section className="v2-container v2-section">
         <div className="v2-split">
-          <img src={pick(7, "portrait").url} alt="" style={{ aspectRatio: "4/5" }} loading="lazy" />
+          <Photo photo={pick(7, "portrait")} alt="" style={{ aspectRatio: "4/5" }} loading="lazy" />
           <div>
             <Tone text="What happens inside your *mind* can happen inside a camera!" />
             <p>
@@ -71,7 +72,7 @@ export function V2ServiceSingle() {
       </section>
       <Testimonials />
       <Counters />
-      <Cta image={pick(5, "landscape", "banner").url} />
+      <Cta image={pick(5, "landscape", "banner")} />
     </V2Layout>
   )
 }

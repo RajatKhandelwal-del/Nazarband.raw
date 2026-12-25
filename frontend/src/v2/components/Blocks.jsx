@@ -1,22 +1,27 @@
-import { useCallback, useState } from "react"
+import Photo from "./Photo"
+import { useEffect, useRef } from "react"
 import { Link } from "react-router-dom"
 import { Send, ChevronRight, Quote, Award, Landmark, FolderOpen } from "lucide-react"
 import CountUp from "./CountUp"
-import Lightbox from "./Lightbox"
 import { ServiceIcon } from "./Icons"
+import { gsap, reducedMotion } from "../motion/setup"
 import { CLIENTS, COUNTERS, TESTIMONIALS } from "../data/dummy"
 
 // "Capturing the *moments* that" → the starred words get the sand accent colour.
+// Every word sits in its own mask so headings can uncover word by word (see motion/reveals.js).
 export function Tone({ as: Tag = "h2", text, className = "" }) {
+  let n = 0
   return (
     <Tag className={`v2-title ${className}`}>
       {text.split("*").map((part, i) =>
-        i % 2 ? (
-          <span key={i} className="v2-ac">
-            {part}
-          </span>
-        ) : (
-          part
+        part.split(/(\s+)/).map((word, k) =>
+          /^\s*$/.test(word) ? (
+            word
+          ) : (
+            <span key={`${i}-${k}`} className={`v2-word ${i % 2 ? "v2-ac" : ""}`}>
+              <span style={{ "--n": n++ }}>{word}</span>
+            </span>
+          )
         )
       )}
     </Tag>
@@ -44,7 +49,9 @@ export function TextLink({ to, children }) {
 export function PageBanner({ title, subtitle, image, tall = false }) {
   return (
     <section className={`v2-banner ${tall ? "v2-banner--tall" : ""}`}>
-      <div className="v2-banner__bg" style={{ backgroundImage: `url("${image}")` }} />
+      <div className="v2-banner__bg">
+        <Photo photo={image} alt="" sizes="100vw" eager />
+      </div>
       <div className="v2-banner__wash" />
       <div className="v2-container v2-banner__inner">
         <Tone as="h1" text={title} className="v2-h1" />
@@ -130,11 +137,22 @@ export function Counters({ compact = false }) {
   )
 }
 
-// Fixed-background call to action ("parallax").
+// Call to action over a photo that drifts slower than the page.
 export function Cta({ image, title = "Capturing the *moments* that *captivate* your *heart*", text = "Tell us about your day, your project or just an idea. We will reply within a working day with dates and a clear quote." }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    if (reducedMotion()) return
+    const ctx = gsap.context(() => {
+      gsap.fromTo(".v2-cta__bg", { yPercent: -9 }, { yPercent: 9, ease: "none", scrollTrigger: { trigger: ref.current, start: "top bottom", end: "bottom top", scrub: true } })
+    }, ref)
+    return () => ctx.revert()
+  }, [])
+
   return (
-    <section className="v2-cta">
-      <div className="v2-cta__bg" style={{ backgroundImage: `url("${image}")` }} />
+    <section className="v2-cta" ref={ref}>
+      <div className="v2-cta__bg">
+        <Photo photo={image} alt="" sizes="100vw" />
+      </div>
       <div className="v2-cta__wash" />
       <div className="v2-container v2-cta__inner">
         <Tone text={title} />
@@ -178,7 +196,7 @@ export function PricingCards({ plans, pick }) {
             </ul>
             <BookButton className="v2-btn--block" />
           </div>
-          <img src={pick(i + 3, "portrait").url} alt="" loading="lazy" />
+          <Photo photo={pick(i + 3, "portrait")} alt="" loading="lazy" />
         </li>
       ))}
     </ul>
@@ -188,8 +206,8 @@ export function PricingCards({ plans, pick }) {
 export function PostCard({ post, image, variant = "overlay" }) {
   if (variant === "overlay") {
     return (
-      <Link to={`/blog/${post.slug}`} className="v2-post">
-        <img src={image} alt="" loading="lazy" />
+      <Link to={`/blog/${post.slug}`} className="v2-post" data-expose>
+        <Photo photo={image} alt="" sizes="(max-width: 767px) 100vw, 33vw" />
         <span className="v2-post__text">
           <span className="v2-post__cat">{post.category}</span>
           <span className="v2-post__title">{post.title}</span>
@@ -200,7 +218,7 @@ export function PostCard({ post, image, variant = "overlay" }) {
   return (
     <article className="v2-blogcard">
       <Link to={`/blog/${post.slug}`} className="v2-blogcard__img">
-        <img src={image} alt="" loading="lazy" />
+        <Photo photo={image} alt="" sizes="(max-width: 767px) 100vw, 50vw" />
       </Link>
       <div className="v2-blogcard__body">
         <h3>
@@ -216,26 +234,5 @@ export function PostCard({ post, image, variant = "overlay" }) {
         <span>{post.date}</span>
       </footer>
     </article>
-  )
-}
-
-// 9:16 photo grid with hover overlay and lightbox (used on the home page).
-export function PhotoGrid({ photos, cols = 6 }) {
-  const [open, setOpen] = useState(null)
-  const close = useCallback(() => setOpen(null), [])
-  return (
-    <>
-      <ul className="v2-photogrid" style={{ "--cols": cols }}>
-        {photos.map((p, i) => (
-          <li key={i}>
-            <button type="button" onClick={() => setOpen(i)} aria-label={`View ${p.title || "photo"} larger`}>
-              <img src={p.url} alt={p.title || "Photograph"} loading="lazy" />
-              <span className="v2-photogrid__veil" />
-            </button>
-          </li>
-        ))}
-      </ul>
-      {open !== null && <Lightbox photos={photos} index={open} onClose={close} onChange={setOpen} />}
-    </>
   )
 }

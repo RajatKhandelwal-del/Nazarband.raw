@@ -1162,3 +1162,203 @@
     display: none;
   }
 }
+
+/* ───────── focal point ───────── */
+.v2a .v2a-focus {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: crosshair;
+  touch-action: none;
+}
+.v2a-focus img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.v2a-focus__dot {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  outline: 1px solid rgba(0, 0, 0, 0.7);
+  background: radial-gradient(circle, #f7a42c 0 4px, transparent 5px);
+  pointer-events: none;
+}
+.v2a .v2a-focus:disabled {
+  cursor: default;
+}
+
+/* ───────── drag to reorder ───────── */
+.v2a-pcard {
+  cursor: grab;
+}
+.v2a-pcard__grip {
+  flex: none;
+  color: var(--v2-muted);
+}
+.v2a-pcard.is-dragging {
+  opacity: 0.35;
+}
+.v2a-pcard.is-over {
+  outline: 3px solid #f7a42c;
+  outline-offset: 3px;
+}
+
+/* ───────── upload progress ───────── */
+.v2a-progress {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 4px;
+  border: 0;
+  appearance: none;
+  background: var(--v2a-raise);
+}
+.v2a-progress::-webkit-progress-bar {
+  background: var(--v2a-raise);
+}
+.v2a-progress::-webkit-progress-value {
+  background: #f7a42c;
+  transition: width 0.3s;
+}
+.v2a-progress::-moz-progress-bar {
+  background: #f7a42c;
+}
+
+/* ───────── home page spots ───────── */
+.v2a-place {
+  padding-block: 28px;
+  border-top: 1px solid var(--v2-line);
+}
+.v2a-place__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+.v2a-place__head > div {
+  flex: 1 1 260px;
+}
+.v2a-place__head h2 {
+  margin: 0 0 2px;
+  font-family: var(--v2-display);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--v2-white);
+}
+.v2a-place__row {
+  display: flex;
+  gap: 14px;
+  margin-top: 18px;
+  padding-bottom: 8px;
+  overflow-x: auto;
+}
+.v2a-place__row li {
+  flex: none;
+}
+.v2a-place__row li.is-spare .v2a-place__photo {
+  opacity: 0.4;
+}
+.v2a-place__photo {
+  height: 130px;
+  background: var(--v2a-raise);
+}
+.v2a-place__photo img,
+.v2a-pick__btn img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.v2a-place__tools {
+  display: flex;
+  justify-content: space-between;
+  min-width: 132px;
+}
+.v2a-pick {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+  max-height: 56vh;
+  overflow-y: auto;
+  padding: 4px;
+}
+.v2a .v2a-pick__btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: var(--v2a-raise);
+  cursor: pointer;
+}
+.v2a-pick__btn span {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  background: #f7a42c;
+  color: var(--v2-bg);
+  opacity: 0;
+}
+.v2a .v2a-pick__btn[aria-pressed="true"] {
+  outline: 3px solid #f7a42c;
+}
+.v2a-pick__btn[aria-pressed="true"] span {
+  opacity: 1;
+}
+
+/* the photo box hugs the picture, so a tap lands on the same percentage of the photo */
+.v2a .v2a-focus {
+  width: fit-content;
+  margin-inline: auto;
+}
+.v2a .v2a-focus img {
+  width: auto;
+  max-width: 100%;
+  max-height: 380px;
+}
+.v2a-ucard__photo:has(.v2a-focus) {
+  background: none;
+}
+.v2a-ucard__photo:has(.v2a-focus) .v2a-ucard__rotate {
+  position: static;
+}
+
+/* messages as a popover: undo the browser's default box */
+.v2a-toasts[popover] {
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--v2-white);
+  overflow: visible;
+  inset: auto auto 20px 50%;
+}
+.v2a-toasts[popover]:not(:popover-open) {
+  display: none;
+}
+@media (max-width: 767px) {
+  .v2a .v2a-tab {
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    padding: 8px 2px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .v2a .v2a-tab small {
+    display: none;
+  }
+}

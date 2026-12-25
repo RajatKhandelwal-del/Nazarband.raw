@@ -1,3 +1,4 @@
+import Photo from "../components/Photo"
 import { useRef } from "react"
 import { ArrowLeft, ArrowRight, Focus, Target, Gem } from "lucide-react"
 import V2Layout from "../components/V2Layout"
@@ -18,13 +19,13 @@ function Timeline({ pick }) {
           {TIMELINE.map((t, i) => (
             <div key={t.year} className="v2-tl">
               <div className="v2-tl__content">
-                {i % 2 === 0 && <img src={pick(i + 20, "portrait").url} alt="" loading="lazy" />}
+                {i % 2 === 0 && <Photo photo={pick(i + 20, "portrait")} alt="" loading="lazy" />}
                 <div>
                   <h3>{t.title}</h3>
                   <p>{t.text}</p>
                   <span className="v2-tl__year">{t.year}</span>
                 </div>
-                {i % 2 === 1 && <img src={pick(i + 20, "portrait").url} alt="" loading="lazy" />}
+                {i % 2 === 1 && <Photo photo={pick(i + 20, "portrait")} alt="" loading="lazy" />}
               </div>
               <div className="v2-tl__rail" />
             </div>
@@ -45,7 +46,7 @@ export function V2About() {
   const { pick } = usePhotoPool()
   return (
     <V2Layout>
-      <PageBanner title="*About* us" subtitle="Our background and journey" image={pick(1, "portrait", "banner").url} />
+      <PageBanner title="*About* us" subtitle="Our background and journey" image={pick(1, "portrait", "banner")} />
 
       <section className="v2-container v2-section">
         <div className="v2-split" style={{ alignItems: "start" }}>
@@ -61,7 +62,7 @@ export function V2About() {
       <Timeline pick={pick} />
 
       <section className="v2-feature-split">
-        <img className="v2-feature-split__img" src={pick(9, "landscape").url} alt="" loading="lazy" />
+        <Photo className="v2-feature-split__img" photo={pick(9, "landscape")} alt="" loading="lazy" />
         <div className="v2-feature-split__body">
           <Tone text="Today's *special* moments. Tomorrow's priceless *treasures*." />
           <p>
@@ -97,7 +98,7 @@ export function V2About() {
           <div className="v2-team">
             {TEAM.map((m, i) => (
               <article key={m.name} className="v2-member">
-                <img src={pick(i + 14, "portrait").url} alt={m.name} loading="lazy" />
+                <Photo photo={pick(i + 14, "portrait")} alt={m.name} loading="lazy" />
                 <h3>{m.name}</h3>
                 <p>{m.role}</p>
                 <ul className="v2-socialrow">
@@ -115,7 +116,7 @@ export function V2About() {
         </div>
       </section>
 
-      <Cta image={pick(6, "landscape", "banner").url} />
+      <Cta image={pick(6, "landscape", "banner")} />
       <Testimonials />
     </V2Layout>
   )
@@ -125,12 +126,11 @@ export function V2Process() {
   const { pick } = usePhotoPool()
   return (
     <V2Layout>
-      <PageBanner title="Work *process*" subtitle="From the first call to the final gallery" image={pick(6, "portrait", "banner").url} />
+      <PageBanner title="Work *process*" subtitle="From the first call to the final gallery" image={pick(6, "portrait", "banner")} />
       <section className="v2-container v2-section">
         {PROCESS_STEPS.map((s, i) => (
           <div key={s.title} className="v2-split" style={{ marginBottom: 80 }}>
-            <img
-              src={pick(i + 8, "landscape").url}
+            <Photo photo={pick(i + 8, "landscape")}
               alt=""
               style={{ aspectRatio: "4/3", order: i % 2 ? 2 : 0 }}
               loading="lazy"
@@ -144,7 +144,7 @@ export function V2Process() {
         ))}
       </section>
       <Counters />
-      <Cta image={pick(5, "landscape", "banner").url} />
+      <Cta image={pick(5, "landscape", "banner")} />
       <Testimonials />
     </V2Layout>
   )

@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react"
-import { ChevronLeft, ChevronRight, EyeOff, ImageOff, Pencil, Search, Star, Trash2 } from "lucide-react"
-import { ORIENTATIONS, PLACEMENTS, PLACEMENT_IDS, SIZES } from "../lib/photoStore"
+import Photo from "../components/Photo"
+import { ChevronLeft, ChevronRight, EyeOff, GripVertical, ImageOff, Pencil, Search, Star, Trash2 } from "lucide-react"
+import { ORIENTATIONS, PLACEMENTS, PLACEMENT_IDS, SIZES, orientationOf } from "../lib/photoStore"
 import { friendlyError } from "./schema"
-import { Modal, PlacementPicker, Segmented, Spinner } from "./ui"
+import { FocusPicker, Modal, PlacementPicker, Segmented, Spinner } from "./ui"
 import { useUi } from "./uiContext"
 
 const sizeLetter = { small: "S", medium: "M", large: "L" }
@@ -13,8 +14,11 @@ function EditDialog({ photo, lib, onClose }) {
   const [title, setTitle] = useState(photo.title ?? "")
   const [categoryId, setCategoryId] = useState(photo.category_id ?? "")
   const [size, setSize] = useState(photo.size)
-  const [orientation, setOrientation] = useState(photo.orientation ?? "landscape")
-  const [placements, setPlacements] = useState(photo.placements ?? PLACEMENT_IDS)
+  const [orientation, setOrientation] = useState(photo.orientation ?? (photo.width && photo.height ? orientationOf(photo.width, photo.height) : "landscape"))
+  const [placements, setPlacements] = useState(photo.placements?.length ? photo.placements : PLACEMENT_IDS)
+  const [placed, setPlaced] = useState(false) // did the person touch the frames?
+  const [focus, setFocus] = useState(photo.focus ?? [50, 50])
+  const [refocused, setRefocused] = useState(false)
   const [hidden, setHidden] = useState(photo.hidden)
   const [featured, setFeatured] = useState(!!photo.is_featured)
   const [busy, setBusy] = useState(false)
@@ -29,7 +33,9 @@ function EditDialog({ photo, lib, onClose }) {
         featured,
         size,
         orientation,
-        placements: hidden ? [] : placements,
+        // "no choice yet" stays that way unless the frames were changed
+        placements: hidden ? [] : placed || photo.hidden ? placements : photo.placements,
+        ...(refocused ? { focus } : {}),
       })
       ui.success("Changes saved.")
       onClose()
@@ -62,8 +68,23 @@ function EditDialog({ photo, lib, onClose }) {
     <Modal title="Edit photo" onClose={onClose}>
       <form className="v2a-edit" onSubmit={save}>
         <div className="v2a-edit__photo">
-          <img src={photo.url} alt={photo.title || "Photo being edited"} />
-          <a className="v2a-link" href={photo.url} target="_blank" rel="noreferrer">
+          {lib.extrasOk ? (
+            <>
+              <FocusPicker
+                url={photo.medium ?? photo.url}
+                alt={photo.title || "Photo being edited"}
+                value={focus}
+                onChange={(f) => {
+                  setFocus(f)
+                  setRefocused(true)
+                }}
+              />
+              <p className="v2a-hint">Tap the face or main subject so crops never cut it off.</p>
+            </>
+          ) : (
+            <img src={photo.medium ?? photo.url} alt={photo.title || "Photo being edited"} />
+          )}
+          <a className="v2a-link" href={photo.originalUrl ?? photo.url} target="_blank" rel="noreferrer">
             Open full size
           </a>
         </div>
@@ -106,7 +127,17 @@ function EditDialog({ photo, lib, onClose }) {
 
               <div>
                 <span className="v2a-label">Where it appears</span>
-                <PlacementPicker url={photo.url} orientation={orientation} value={placements} onChange={setPlacements} disabled={hidden} />
+                <PlacementPicker
+                  url={photo.medium ?? photo.url}
+                  orientation={orientation}
+                  focus={focus}
+                  value={placements}
+                  onChange={(v) => {
+                    setPlacements(v)
+                    setPlaced(true)
+                  }}
+                  disabled={hidden}
+                />
               </div>
             </>
           ) : (
@@ -117,7 +148,7 @@ function EditDialog({ photo, lib, onClose }) {
             <input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} />
             <span>
               Featured
-              <small>Featured photos are chosen first for the home page.</small>
+              <small>Comes first in the home page rows. Pick slideshow photos in the Home page tab.</small>
             </span>
           </label>
         </div>
@@ -139,6 +170,8 @@ function EditDialog({ photo, lib, onClose }) {
   )
 }
 
+const matches = (p, q) => !q || `${p.title ?? ""} ${p.category?.name ?? ""}`.toLowerCase().includes(q)
+
 export default function LibraryView({ lib, goTo }) {
   const ui = useUi()
   const [query, setQuery] = useState("")
@@ -146,15 +179,16 @@ export default function LibraryView({ lib, goTo }) {
   const [place, setPlace] = useState("all")
   const [selected, setSelected] = useState(() => new Set())
   const [editId, setEditId] = useState(null)
+  const [drag, setDrag] = useState(null) // { id, over }
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     return lib.photos.filter((p) => {
       if (cat !== "all" && p.category_id !== cat) return false
       if (place === "hidden" && !p.hidden) return false
+      if (place === "untitled") return !p.title?.trim() && matches(p, q)
       if (place !== "all" && place !== "hidden" && (p.hidden || (p.placements && !p.placements.includes(place)))) return false
-      if (q && !`${p.title ?? ""} ${p.category?.name ?? ""}`.toLowerCase().includes(q)) return false
-      return true
+      return matches(p, q)
     })
   }, [lib.photos, query, cat, place])
 
@@ -195,6 +229,15 @@ export default function LibraryView({ lib, goTo }) {
     }, `${n} photo${n === 1 ? "" : "s"} deleted.`)
   }
 
+  // Move one photo to another position in the list as it is shown now.
+  const moveTo = (from, to) => {
+    if (to < 0 || to >= filtered.length || from === to) return
+    const next = [...filtered]
+    next.splice(to, 0, ...next.splice(from, 1))
+    attempt(() => lib.reorder(next))
+  }
+  const untitled = lib.photos.filter((p) => !p.title?.trim()).length
+
   if (lib.loading) {
     return (
       <div className="v2a-center-block">
@@ -220,7 +263,17 @@ export default function LibraryView({ lib, goTo }) {
         <h1 id="v2a-library-title">Photo library</h1>
         <p className="v2a-muted">
           {lib.photos.length} photo{lib.photos.length === 1 ? "" : "s"} · {lib.photos.filter((p) => p.hidden).length} hidden
+          {untitled > 0 && (
+            <>
+              {" "}
+              ·{" "}
+              <button type="button" className="v2a-link" onClick={() => setPlace("untitled")}>
+                {untitled} without a title
+              </button>
+            </>
+          )}
         </p>
+        <p className="v2a-hint">Drag photos to change their order on the site, or use the arrows.</p>
       </header>
 
       <div className="v2a-toolbar">
@@ -251,6 +304,7 @@ export default function LibraryView({ lib, goTo }) {
                 </option>
               ))}
               <option value="hidden">Hidden photos</option>
+              <option value="untitled">Photos without a title</option>
             </select>
           </label>
         )}
@@ -293,7 +347,7 @@ export default function LibraryView({ lib, goTo }) {
               <button type="button" className="v2a-btn" onClick={() => bulk({ placements: [] }, "Photos hidden from the site.")}>
                 Hide
               </button>
-              <button type="button" className="v2a-btn" onClick={() => bulk({ placements: PLACEMENT_IDS }, "Photos are showing everywhere.")}>
+              <button type="button" className="v2a-btn" onClick={() => bulk({ placements: null }, "Photos are showing everywhere.")}>
                 Show everywhere
               </button>
             </>
@@ -329,14 +383,32 @@ export default function LibraryView({ lib, goTo }) {
         </div>
       ) : (
         <ul className="v2a-lib">
-          {filtered.map((p) => {
+          {filtered.map((p, i) => {
             const isSel = selected.has(p.id)
-            const i = lib.photos.filter((x) => x.category_id === p.category_id).findIndex((x) => x.id === p.id)
-            const siblings = lib.photos.filter((x) => x.category_id === p.category_id).length
             return (
-              <li key={p.id} className={`v2a-pcard ${isSel ? "is-selected" : ""} ${p.hidden ? "is-hidden" : ""}`}>
+              <li
+                key={p.id}
+                className={`v2a-pcard ${isSel ? "is-selected" : ""} ${p.hidden ? "is-hidden" : ""} ${drag?.id === p.id ? "is-dragging" : ""} ${drag?.over === p.id && drag.id !== p.id ? "is-over" : ""}`}
+                draggable
+                onDragStart={(e) => {
+                  e.dataTransfer.effectAllowed = "move"
+                  e.dataTransfer.setData("text/plain", p.id)
+                  setDrag({ id: p.id, over: null })
+                }}
+                onDragOver={(e) => {
+                  if (!drag) return
+                  e.preventDefault()
+                  if (drag.over !== p.id) setDrag({ ...drag, over: p.id })
+                }}
+                onDrop={(e) => {
+                  e.preventDefault()
+                  if (drag) moveTo(filtered.findIndex((x) => x.id === drag.id), i)
+                  setDrag(null)
+                }}
+                onDragEnd={() => setDrag(null)}
+              >
                 <div className="v2a-pcard__img">
-                  <img src={p.url} alt={p.title || "Photo"} loading="lazy" />
+                  <Photo photo={p} alt={p.title || "Photo"} sizes="260px" draggable={false} />
                   <label className="v2a-pcard__select">
                     <input type="checkbox" checked={isSel} onChange={() => toggle(p.id)} />
                     <span className="v2a-sr">Select {p.title || "photo"}</span>
@@ -365,10 +437,11 @@ export default function LibraryView({ lib, goTo }) {
                   <span>{p.category?.name ?? "No category"}</span>
                 </div>
                 <div className="v2a-pcard__actions">
-                  <button type="button" className="v2a-iconbtn" disabled={i <= 0} onClick={() => attempt(() => lib.movePhoto(p, "earlier"))} aria-label="Move earlier in this category">
+                  <GripVertical className="v2a-pcard__grip" size={18} aria-hidden="true" />
+                  <button type="button" className="v2a-iconbtn" disabled={i === 0} onClick={() => moveTo(i, i - 1)} aria-label="Move earlier">
                     <ChevronLeft size={18} />
                   </button>
-                  <button type="button" className="v2a-iconbtn" disabled={i >= siblings - 1} onClick={() => attempt(() => lib.movePhoto(p, "later"))} aria-label="Move later in this category">
+                  <button type="button" className="v2a-iconbtn" disabled={i === filtered.length - 1} onClick={() => moveTo(i, i + 1)} aria-label="Move later">
                     <ChevronRight size={18} />
                   </button>
                   <span className="v2a-spacer" />

@@ -1,0 +1,479 @@
+/* Motion and light layer for the site. Loaded after v2.css; every hidden start state sits under
+   .v2--motion, which script adds, so nothing stays invisible without it. */
+
+.v2 {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-move: cubic-bezier(0.65, 0, 0.2, 1);
+  --v2-tungsten: #f7a42c; /* the light tube in the studio shots */
+}
+html:has(.v2) {
+  background: #0b0c0c; /* no white edge on overscroll */
+}
+.v2 ::selection {
+  background: var(--v2-tungsten);
+  color: var(--v2-bg);
+}
+.v2-photo-wait {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--v2-surface);
+}
+.v2-previewbar {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  z-index: 300;
+  margin: 0;
+  padding: 5px 12px;
+  background: var(--v2-sand);
+  color: var(--v2-bg);
+  font-size: 12px;
+}
+
+/* ───────── headings: words rise out of their own line ───────── */
+.v2-word {
+  display: inline-block;
+  overflow: clip;
+  overflow-clip-margin: 0.06em;
+  vertical-align: top;
+}
+.v2-word > span {
+  display: inline-block;
+}
+.v2--motion .v2-title .v2-word > span {
+  transform: translateY(112%) rotate(3deg);
+  transform-origin: 0 100%;
+}
+.v2--motion .v2-title[data-in] .v2-word > span {
+  transform: none;
+  transition: transform 0.95s var(--ease-out);
+  transition-delay: calc(var(--n) * 55ms);
+}
+
+/* ───────── photos: exposed from the bottom edge up ───────── */
+.v2--motion [data-expose] > * {
+  clip-path: inset(100% 0 0 0);
+}
+.v2--motion [data-expose] img {
+  scale: 1.18;
+}
+.v2--motion [data-expose][data-in] > * {
+  clip-path: inset(0);
+  transition: clip-path 1.05s var(--ease-move) var(--wait, 0ms);
+}
+.v2--motion [data-expose][data-in] img {
+  scale: 1;
+  transition: scale 1.5s var(--ease-out) var(--wait, 0ms), transform 0.8s var(--ease-out), filter 0.5s;
+}
+
+/* ───────── header ───────── */
+.v2-header {
+  position: fixed;
+  transition: transform 0.45s var(--ease-out), background-color 0.3s;
+}
+.v2-header[data-solid] {
+  background: var(--v2-bg);
+}
+.v2-header[data-away]:not([data-open]) {
+  transform: translateY(-101%);
+}
+.v2 .v2-logo img {
+  height: auto;
+  mix-blend-mode: normal; /* the light copy has real transparency */
+}
+.v2-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  visibility: hidden;
+  background: #000;
+  border-top: 2px solid var(--v2-tungsten);
+  pointer-events: none;
+}
+
+/* ───────── buttons: a light passes across once ───────── */
+.v2 .v2-btn {
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.25s, color 0.25s, transform 0.16s var(--ease-out);
+}
+.v2 .v2-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0 -40%;
+  background: linear-gradient(100deg, transparent 40%, rgba(247, 164, 44, 0.5) 49%, rgba(255, 241, 216, 0.85) 50%, rgba(247, 164, 44, 0.5) 51%, transparent 60%);
+  transform: translateX(-70%);
+  pointer-events: none;
+}
+.v2 .v2-btn:active {
+  transform: scale(0.97);
+}
+.v2 .v2-textlink svg {
+  transition: transform 0.25s var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .v2 .v2-btn:hover::after {
+    transform: translateX(70%);
+    transition: transform 0.75s var(--ease-out);
+  }
+  .v2 .v2-textlink:hover svg {
+    transform: translateX(5px);
+  }
+}
+
+/* ───────── hero ───────── */
+.v2-hero {
+  min-height: 100svh;
+}
+.v2-hero__still,
+.v2-hero__gl,
+.v2-hero__gl canvas {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+}
+.v2-hero__still {
+  object-fit: cover;
+}
+.v2-hero__gl {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.is-live .v2-hero__gl {
+  opacity: 1;
+}
+.v2-hero__wash {
+  pointer-events: none;
+  background:
+    linear-gradient(rgba(11, 12, 12, 0.72), rgba(11, 12, 12, 0) 24%),
+    linear-gradient(to top, rgba(11, 12, 12, 0.95) 14%, rgba(11, 12, 12, 0.62) 42%, rgba(11, 12, 12, 0) 72%);
+}
+.v2 .v2-hero h1.v2-title {
+  font-size: clamp(3.25rem, 8.4vw, 7.5rem);
+  line-height: 1;
+}
+.v2 .v2-hero__content {
+  padding-bottom: 64px;
+  pointer-events: none;
+}
+.v2-hero__sub {
+  color: var(--v2-white);
+}
+.v2 .v2-hero__content .v2-title {
+  animation: none;
+}
+.v2-strip__item {
+  overflow: hidden;
+}
+.v2-strip__item img {
+  transition: transform 0.7s var(--ease-out), filter 0.4s;
+  filter: brightness(0.82);
+}
+.v2-strip__item:hover img,
+.v2-strip__item:focus-visible img {
+  opacity: 1;
+  filter: none;
+  transform: scale(1.06);
+}
+.v2-strip__track {
+  transition-timing-function: var(--ease-move);
+}
+
+/* ───────── story: from silhouette to daylight ───────── */
+.v2-dawn {
+  height: 300vh;
+  background: #000;
+}
+.v2-dawn__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+.v2-dawn__frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 150vh);
+  aspect-ratio: 3 / 2;
+  translate: -50% -50%;
+}
+.v2-dawn__frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* the daylight frame is nudged so its dome sits exactly on the silhouette's dome */
+.v2-dawn__lit {
+  position: absolute;
+  inset: 0;
+  --r: 0%;
+  -webkit-mask-image: radial-gradient(circle at 81% 17%, #000 calc(var(--r) - 38%), transparent var(--r));
+  mask-image: radial-gradient(circle at 81% 17%, #000 calc(var(--r) - 38%), transparent var(--r));
+}
+.v2-dawn__lit img {
+  transform: translate(0.2%, -6.1%) scale(1.06);
+}
+.v2-dawn__flare {
+  position: absolute;
+  left: 81%;
+  top: 17%;
+  width: 46%;
+  aspect-ratio: 1;
+  margin: -23% 0 0 -23%;
+  opacity: 0;
+  background: radial-gradient(circle, rgba(255, 240, 214, 0.95), rgba(255, 196, 130, 0.4) 30%, transparent 68%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+.v2-dawn__text {
+  position: absolute;
+  inset: auto 0 0;
+  padding-bottom: clamp(28px, 7vh, 72px);
+}
+.v2-dawn__text .v2-story__cols p:last-child {
+  margin-bottom: 0;
+}
+
+/* ───────── marquee (moved by script) ───────── */
+.v2-marquee {
+  margin-block: 90px 20px;
+}
+.v2-marquee__track {
+  animation: none;
+  will-change: transform;
+}
+.v2-marquee__item {
+  font-size: clamp(72px, 9vw, 136px);
+  line-height: 1.15;
+}
+
+/* ───────── stacked photos ───────── */
+.v2-stack__cards {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.v2-stack__cards:active {
+  cursor: grabbing;
+}
+.v2-stack__card img {
+  pointer-events: none;
+}
+.v2 .v2-stack__card {
+  transform: translate(calc(var(--pos) * 40px), calc(var(--pos) * -40px));
+  transition: transform 0.75s var(--ease-out), opacity 0.45s;
+}
+.v2--motion .v2-stack__cards[data-expose] > * {
+  clip-path: none;
+}
+.v2--motion .v2-stack__cards[data-expose]:not([data-in]) .v2-stack__card {
+  transform: translate(0, 60px);
+  opacity: 0 !important;
+}
+@media (max-width: 767px) {
+  .v2 .v2-stack__card {
+    transform: translate(calc(var(--pos) * 22px), calc(var(--pos) * -22px));
+  }
+}
+
+/* ───────── cards: an edge that catches the light near the pointer ───────── */
+.v2-card,
+.v2-counter,
+.v2-plan {
+  position: relative;
+}
+.v2-card::before,
+.v2-counter::before,
+.v2-plan::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 0), #fff1d8, var(--v2-tungsten) 28%, transparent 72%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 0.35s;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.v2-card, .v2-counter, .v2-plan):hover::before {
+    opacity: 1;
+  }
+}
+.v2--motion .v2-draw * {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.v2--motion [data-in] .v2-draw * {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1.3s var(--ease-move) calc(var(--wait, 0ms) + 150ms);
+}
+
+/* ───────── panning row ───────── */
+.v2-pan {
+  --h: min(68vh, 640px);
+  padding-block: 40px;
+}
+.v2-pan__stage {
+  position: relative;
+}
+.v2-pan__gl,
+.v2-pan__gl canvas {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  pointer-events: none;
+}
+.v2-pan__scroller {
+  position: relative;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.v2-pan__scroller::-webkit-scrollbar {
+  display: none;
+}
+.v2-pan__track {
+  display: flex;
+  gap: 14px;
+  width: max-content;
+  padding-inline: 20px;
+}
+.v2-pan__track li {
+  flex: none;
+  height: var(--h);
+  aspect-ratio: var(--ratio);
+  max-width: 86vw;
+  scroll-snap-align: center;
+}
+.v2-pan__frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: var(--v2-surface);
+  cursor: zoom-in;
+}
+.v2-pan__frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.is-live .v2-pan__frame {
+  background: none;
+}
+.is-live .v2-pan__frame img {
+  opacity: 0;
+}
+.v2-pan[data-pinned] {
+  height: calc(100vh + var(--room, 0px));
+  padding: 0;
+}
+.v2-pan[data-pinned] .v2-pan__stage {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  height: 100vh;
+  overflow: hidden;
+}
+.v2-pan[data-pinned] .v2-pan__scroller {
+  overflow: visible;
+}
+.v2-pan[data-pinned] .v2-pan__track {
+  padding-inline: 8vw;
+  will-change: transform;
+}
+@media (max-width: 767px) {
+  .v2-pan {
+    --h: 58vh;
+  }
+}
+
+/* ───────── call to action, banners, posts ───────── */
+.v2-cta__bg {
+  inset: -12% 0;
+}
+.v2-cta__bg img,
+.v2-banner__bg img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.v2-cta__wash {
+  background: radial-gradient(ellipse at center, rgba(11, 12, 12, 0.84), rgba(11, 12, 12, 0.5));
+}
+.v2-banner__wash {
+  background: linear-gradient(rgba(11, 12, 12, 0.66), rgba(11, 12, 12, 0.56) 50%, var(--v2-bg));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .v2-banner__inner {
+    animation: none;
+  }
+  .v2-banner__bg img {
+    animation: v2-settle 2.4s var(--ease-out) both;
+  }
+}
+@keyframes v2-settle {
+  from {
+    transform: scale(1.14);
+  }
+}
+
+/* ───────── viewer ───────── */
+.v2.v2-lightbox {
+  min-height: 0;
+  background: none;
+}
+.v2-lightbox__shade {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 6, 7, 0.96);
+}
+.v2-lightbox__btn {
+  z-index: 2;
+}
+.v2 .v2-lightbox__figure,
+.v2-lightbox__figure {
+  position: relative;
+  max-width: none;
+}
+.v2-lightbox__figure img {
+  max-width: none;
+  max-height: none;
+  background-size: 100% 100%;
+  will-change: transform, clip-path;
+}
+
+/* gallery filter and caption timing */
+.v2-masonry__caption {
+  align-items: flex-end;
+  justify-content: flex-start;
+  background: linear-gradient(transparent 45%, rgba(0, 0, 0, 0.78));
+  text-align: left;
+  transition: opacity 0.3s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v2-dawn {
+    height: auto;
+  }
+  .v2 *,
+  .v2 *::before,
+  .v2 *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

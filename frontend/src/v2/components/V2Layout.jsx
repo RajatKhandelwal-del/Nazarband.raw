@@ -1,24 +1,43 @@
-import { useEffect, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { Link, NavLink, useLocation } from "react-router-dom"
 import { Send, ChevronRight, ChevronDown, Menu, X, Mail, Phone, MapPin } from "lucide-react"
 import { SocialIcon } from "./Icons"
 import { Tone } from "./Blocks"
 import { BRAND, NAV, SOCIALS, FOOTER_LINKS } from "../data/dummy"
+import { gsap, getLenis, reducedMotion, ScrollTrigger, startSmoothScroll } from "../motion/setup"
+import { startReveals } from "../motion/reveals"
 import "../v2.css"
+import "../motion.css"
 
 export function Logo() {
   return (
     <Link to="/" className="v2-logo" aria-label={`${BRAND.name} home`}>
-      <img src="/watermark.png" alt={BRAND.name} />
+      <img src={globalThis.__photos?.logo ?? `${import.meta.env.BASE_URL}watermark-690.webp`} width="690" height="460" alt={BRAND.name} />
     </Link>
   )
 }
 
 function Header() {
   const [open, setOpen] = useState(false)
+  const ref = useRef(null)
+
+  // Steps aside while reading down, comes back (with a solid ground) on the way up.
+  useEffect(() => {
+    let last = window.scrollY
+    const onScroll = () => {
+      const y = window.scrollY
+      if (Math.abs(y - last) < 6) return
+      const el = ref.current
+      el.toggleAttribute("data-solid", y > 140)
+      el.toggleAttribute("data-away", y > last && y > 260 && !el.contains(document.activeElement))
+      last = y
+    }
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
+  }, [])
 
   return (
-    <header className="v2-header">
+    <header className="v2-header" ref={ref} data-open={open || undefined}>
       <div className="v2-container v2-header__inner">
         <Logo />
 
@@ -171,7 +190,23 @@ function Footer() {
   )
 }
 
+// Focal-plane shutter: after the first page, each new one is uncovered by a curtain running down
+// the frame. It never blocks clicks and never delays the page underneath.
+let visited = null
+function ShutterCurtain({ pathname }) {
+  const ref = useRef(null)
+  useLayoutEffect(() => {
+    const first = visited === null || visited === pathname
+    visited = pathname
+    if (first || reducedMotion()) return
+    const t = gsap.fromTo(ref.current, { yPercent: 0, autoAlpha: 1 }, { yPercent: 101, duration: 0.62, ease: "expo.inOut", onComplete: () => gsap.set(ref.current, { autoAlpha: 0 }) })
+    return () => t.progress(1)
+  }, [pathname])
+  return <div ref={ref} className="v2-curtain" aria-hidden="true" />
+}
+
 export default function V2Layout({ children }) {
+  const rootRef = useRef(null)
   // new page → start at the top (unless the URL points at a section)
   const { pathname, hash } = useLocation()
   useEffect(() => {
@@ -185,12 +220,35 @@ export default function V2Layout({ children }) {
     window.scrollTo(0, 0)
   }, [pathname, hash])
 
+  useEffect(() => {
+    const stopScroll = startSmoothScroll()
+    const stopReveals = startReveals(rootRef.current)
+    // photos and fonts change heights after mount: re-measure scroll scenes, at most once a beat
+    let timer = 0
+    const ro = new ResizeObserver(() => {
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        ScrollTrigger.refresh()
+        getLenis()?.resize()
+      }, 120)
+    })
+    ro.observe(rootRef.current.querySelector("main"))
+    return () => {
+      clearTimeout(timer)
+      ro.disconnect()
+      stopReveals()
+      stopScroll()
+    }
+  }, [])
+
   return (
-    <div className="v2">
+    <div className="v2" ref={rootRef}>
+      <ShutterCurtain pathname={pathname} />
       <a href="#v2-main" className="v2-skip">
         Skip to content
       </a>
       <Header />
+      {import.meta.env.VITE_PREVIEW && <p className="v2-previewbar">Preview: sample text, reviews and numbers</p>}
       <main id="v2-main">{children}</main>
       <Footer />
     </div>

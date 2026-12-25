@@ -77,7 +77,7 @@ export default function V2AdminLogin() {
   return (
     <div className="v2 v2a v2a-login">
       <aside className="v2a-login__side" aria-hidden="true">
-        <img src="/watermark.png" alt="" />
+        <img src={`${import.meta.env.BASE_URL}watermark-690.webp`} alt="" />
         <p>Add photos. Choose where they appear.</p>
       </aside>
 
