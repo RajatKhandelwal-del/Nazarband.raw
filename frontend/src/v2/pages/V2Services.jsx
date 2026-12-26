@@ -1,8 +1,10 @@
 import Photo from "../components/Photo"
 import V2Layout from "../components/V2Layout"
 import { PageBanner, Tone, ServiceCards, PricingCards, Testimonials, Counters, Cta } from "../components/Blocks"
-import { usePhotoPool } from "../hooks/useV2Photos"
+import { usePhotoPool, useV2Photos } from "../hooks/useV2Photos"
 import { SERVICES, PROCESS, PRICING } from "../data/dummy"
+
+const SINGLE_SERVICE_BANNER_PHOTO_ID = "f52549d2-a6bb-418a-9e53-004629456ff0"
 
 export function V2Services() {
   const { pick } = usePhotoPool()
@@ -44,9 +46,11 @@ export function V2Services() {
 
 export function V2ServiceSingle() {
   const { pick } = usePhotoPool()
+  const { photos } = useV2Photos()
+  const serviceBanner = photos.find((photo) => photo.id === SINGLE_SERVICE_BANNER_PHOTO_ID) ?? pick(0, "portrait", "banner")
   return (
     <V2Layout>
-      <PageBanner title="Wedding *moment*" subtitle="Wedding session" image={pick(0, "portrait", "banner")} />
+      <PageBanner title="Wedding *moment*" subtitle="Wedding session" image={serviceBanner} />
       <section className="v2-container v2-section">
         <div className="v2-split">
           <Photo photo={pick(7, "portrait")} alt="" style={{ aspectRatio: "4/5" }} loading="lazy" />

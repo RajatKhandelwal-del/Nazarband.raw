@@ -5,6 +5,8 @@ import { PageBanner, Cta } from "../components/Blocks"
 import { useV2Photos, usePhotoPool } from "../hooks/useV2Photos"
 import { DUMMY_CATEGORIES } from "../data/dummy"
 
+const GALLERY_BANNER_PHOTO_ID = "240da08e-f9af-43ab-9aba-2def7cbf4e8d"
+
 export default function V2Gallery() {
   const [cat, setCat] = useState(null) // category slug
   const { photos, categories, loading, error, isPlaceholder } = useV2Photos(null, "gallery")
@@ -17,10 +19,11 @@ export default function V2Gallery() {
     () => (cat ? photos.filter((p) => p.category?.slug === cat) : photos),
     [photos, cat]
   )
+  const galleryBanner = photos.find((photo) => photo.id === GALLERY_BANNER_PHOTO_ID) ?? pick(0, "portrait", "banner")
 
   return (
     <V2Layout>
-      <PageBanner title="Image *gallery*" subtitle="It takes more than just work with camera" image={pick(0, "portrait", "banner")} />
+      <PageBanner title="Image *gallery*" subtitle="It takes more than just work with camera" image={galleryBanner} />
 
       <div className="v2-container">
         {cats.length > 0 && (
