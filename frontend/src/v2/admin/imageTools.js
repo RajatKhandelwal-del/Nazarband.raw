@@ -63,13 +63,37 @@ export async function prepareImage(file, { rotation = 0, optimise = true, maxEdg
   }
 }
 
+// 480 and 960 px copies, so phones never download the full photo. Browsers that can't write WebP
+// return PNG instead; those are skipped and the site falls back to the main file.
+export async function smallCopies(blob, width) {
+  const copies = []
+  for (const w of [480, 960]) {
+    if (w >= width) continue
+    const bmp = await createImageBitmap(blob, { resizeWidth: w, resizeQuality: "high" })
+    const canvas = document.createElement("canvas")
+    canvas.width = bmp.width
+    canvas.height = bmp.height
+    canvas.getContext("2d").drawImage(bmp, 0, 0)
+    bmp.close?.()
+    const out = await toBlob(canvas, "image/webp", 0.82)
+    if (out.type === "image/webp") copies.push({ width: w, blob: out })
+  }
+  return copies
+}
+
+// Keeps the focal point on the same spot of the picture when the photo is turned by 90 degrees.
+export function rotateFocus([x, y], delta) {
+  return delta > 0 ? [100 - y, x] : [y, 100 - x]
+}
+
 export function titleFromFilename(name) {
   return name
     .replace(/\.[^.]+$/, "")
     .replace(/[_-]+/g, " ")
     .replace(/\s+/g, " ")
     .trim()
-    .replace(/^(img|dsc|pxl|image|photo)\s*\d+$/i, "") // camera names like IMG_4021 aren't titles
+    .replace(/^(img|dsc[fn]?|pxl|image|photo|whatsapp image)?[\s\d()-]*$/i, "") // camera names like IMG_4021 aren't titles
+    .replace(/^[0-9a-f]{8}([\s-][0-9a-f]{4}){3}[\s-][0-9a-f]{12}.*$/i, "") // nor are random ids
 }
 
 export function formatBytes(n) {

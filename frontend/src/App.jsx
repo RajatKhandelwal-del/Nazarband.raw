@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
+import { BrowserRouter, MemoryRouter, Navigate, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "./lib/AuthContext";
 // v2 — Iconi-style redesign (see BLUEPRINT-iconi-v2.md at the repo root)
 import V2Home from "./v2/pages/V2Home";
@@ -12,10 +12,13 @@ import { V2Pricing, V2Testimonials, V2Faqs, V2NotFound } from "./v2/pages/V2Misc
 import V2AdminLogin, { V2AdminGuard } from "./v2/admin/AdminLogin";
 import V2AdminDashboard from "./v2/admin/AdminDashboard";
 
+// The database-free preview is served from an arbitrary path, so it keeps its route in memory.
+const Router = import.meta.env.VITE_PREVIEW ? MemoryRouter : BrowserRouter
+
 function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
+      <Router>
         <Routes>
           <Route path="/" element={<V2Home/>} />
           <Route path="/gallery" element={<V2Gallery/>} />
@@ -44,7 +47,7 @@ function App() {
           <Route path="/v2/*" element={<V2LegacyRedirect/>} />
           <Route path="*" element={<V2NotFound/>} />
         </Routes>
-      </BrowserRouter>
+      </Router>
     </AuthProvider>
   );
 }

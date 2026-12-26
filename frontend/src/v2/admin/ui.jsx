@@ -7,6 +7,15 @@ import { UiContext } from "./uiContext"
 export function UiProvider({ children }) {
   const [toasts, setToasts] = useState([])
   const [ask, setAsk] = useState(null)
+  const toastRef = useRef(null)
+
+  // Open dialogs sit in the browser's top layer. Re-showing the popover puts messages above them.
+  useEffect(() => {
+    const el = toastRef.current
+    if (!el?.showPopover) return
+    if (el.matches(":popover-open")) el.hidePopover()
+    if (toasts.length) el.showPopover()
+  }, [toasts])
 
   const push = useCallback((type, text) => {
     const id = crypto.randomUUID()
@@ -28,7 +37,9 @@ export function UiProvider({ children }) {
   return (
     <UiContext.Provider value={value}>
       {children}
-      <div className="v2a-toasts" role="status" aria-live="polite">
+      {/* messages and confirm windows live outside the page wrapper, so they need its styles too */}
+      <div className="v2 v2a" style={{ display: "contents" }}>
+      <div ref={toastRef} popover="manual" className="v2a-toasts" role="status" aria-live="polite">
         {toasts.map((t) => (
           <div key={t.id} className={`v2a-toast v2a-toast--${t.type}`}>
             {t.type === "error" ? <CircleAlert size={18} aria-hidden="true" /> : <Check size={18} aria-hidden="true" />}
@@ -52,6 +63,7 @@ export function UiProvider({ children }) {
           </div>
         </Modal>
       )}
+      </div>
     </UiContext.Provider>
   )
 }
@@ -114,10 +126,43 @@ export function Segmented({ label, options, value, onChange, disabled = false })
   )
 }
 
+// ───────── focal point ─────────
+// Tap the part that must never be cut off. Every crop on the site is made around it, and the panning
+// blur and light trail keep it clear. Arrow keys nudge it.
+export function FocusPicker({ url, value, onChange, disabled = false, alt = "" }) {
+  const [x, y] = value ?? [50, 50]
+  const clamp = (n) => Math.round(Math.max(0, Math.min(100, n)))
+  const place = (e) => {
+    if (disabled || (e.type === "pointermove" && !e.buttons)) return
+    const r = e.currentTarget.getBoundingClientRect()
+    onChange([clamp(((e.clientX - r.left) / r.width) * 100), clamp(((e.clientY - r.top) / r.height) * 100)])
+  }
+  const nudge = (e) => {
+    const d = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key]
+    if (!d || disabled) return
+    e.preventDefault()
+    onChange([clamp(x + d[0]), clamp(y + d[1])])
+  }
+  return (
+    <button
+      type="button"
+      className="v2a-focus"
+      disabled={disabled}
+      onPointerDown={place}
+      onPointerMove={place}
+      onKeyDown={nudge}
+      aria-label={`Focal point, ${x}% across and ${y}% down. Use the arrow keys to move it.`}
+    >
+      <img src={url} alt={alt} draggable={false} />
+      <span className="v2a-focus__dot" style={{ left: `${x}%`, top: `${y}%` }} />
+    </button>
+  )
+}
+
 // ───────── "where will this photo appear?" ─────────
 // Each placement is drawn as a frame shaped like the real spot on the site, with the
 // photo cropped inside it. Tap a frame to turn that spot on or off.
-export function PlacementPicker({ url, orientation, value, onChange, disabled = false }) {
+export function PlacementPicker({ url, orientation, focus, value, onChange, disabled = false }) {
   const on = new Set(value)
   const toggle = (id) => onChange(on.has(id) ? value.filter((v) => v !== id) : [...value, id])
   const naturalRatio = orientation === "portrait" ? "3 / 4" : orientation === "square" ? "1 / 1" : "4 / 3"
@@ -138,7 +183,7 @@ export function PlacementPicker({ url, orientation, value, onChange, disabled = 
             style={{ width: p.w }}
           >
             <span className="v2a-frame__box" style={{ aspectRatio: p.ratio ?? naturalRatio }}>
-              {url && <img src={url} alt="" />}
+              {url && <img src={url} alt="" style={focus && { objectPosition: `${focus[0]}% ${focus[1]}%` }} />}
               <span className="v2a-frame__tick" aria-hidden="true">
                 <Check size={14} strokeWidth={3} />
               </span>

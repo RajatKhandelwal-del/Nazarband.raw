@@ -39,7 +39,7 @@ export function SocialIcon({ name, size = 16 }) {
 
 // Line icons for the services cards (48px, sand).
 export function ServiceIcon({ name, size = 48 }) {
-  const p = { width: size, height: size, viewBox: "0 0 48 48", "aria-hidden": true, ...base, strokeWidth: 1.2 }
+  const p = { width: size, height: size, viewBox: "0 0 48 48", "aria-hidden": true, className: "v2-draw", ...base, strokeWidth: 1.2 }
   switch (name) {
     case "rings":
       return (

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import Photo from "./Photo"
 import Lightbox from "./Lightbox"
 
 const GAP = 10
@@ -93,17 +94,18 @@ export default function MasonryGallery({ photos }) {
               {row.items.map((it) => {
                 const tileWidth = it.weight * row.height
                 return (
-                  <li key={it.photo.id} className="v2-jtile" style={{ width: tileWidth, flex: "0 0 auto" }}>
+                  <li key={it.photo.id} className="v2-jtile" data-expose style={{ width: tileWidth, flex: "0 0 auto" }}>
                     <button
                       type="button"
                       className="v2-masonry__btn"
+                      data-lb={it.index}
                       onClick={() => setOpen(it.index)}
                       aria-label={`View ${it.photo.title || "photo"} larger`}
                     >
-                      <img
-                        src={it.photo.url}
+                      <Photo
+                        photo={it.photo}
                         alt={it.photo.title || "Photograph"}
-                        loading="lazy"
+                        sizes={`${Math.ceil(tileWidth)}px`}
                         onLoad={onLoad(it.photo)}
                       />
                       <span className="v2-masonry__caption">{it.photo.title || "Untitled"}</span>
@@ -116,7 +118,7 @@ export default function MasonryGallery({ photos }) {
         ))}
       </ul>
 
-      {open !== null && <Lightbox photos={photos} index={open} onClose={close} onChange={setOpen} />}
+      {open !== null && <Lightbox photos={photos} index={open} onClose={close} onChange={setOpen} origins={listRef} />}
     </>
   )
 }

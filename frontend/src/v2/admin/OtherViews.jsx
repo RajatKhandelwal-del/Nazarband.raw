@@ -9,7 +9,7 @@ import { Spinner } from "./ui"
 import { useUi } from "./uiContext"
 
 // ───────── one-time database setup ─────────
-export function SetupNotice() {
+export function SetupNotice({ update = false }) {
   const ui = useUi()
   const [open, setOpen] = useState(false)
 
@@ -25,8 +25,12 @@ export function SetupNotice() {
 
   return (
     <aside className="v2a-setup" aria-labelledby="v2a-setup-title">
-      <h2 id="v2a-setup-title">One-time setup needed</h2>
-      <p>
+      <h2 id="v2a-setup-title">{update ? "A quick database update is ready" : "One-time setup needed"}</h2>
+      <p hidden={!update}>
+        Run the setup code once more to switch on the <strong>focal point</strong> and <strong>fast small copies</strong> for phones.
+        Your photos and settings stay as they are.
+      </p>
+      <p hidden={update}>
         Photos can already be uploaded, but the database doesn't have places to save <strong>size</strong>,{" "}
         <strong>direction</strong> and <strong>where each photo appears</strong> yet. This takes about a minute:
       </p>

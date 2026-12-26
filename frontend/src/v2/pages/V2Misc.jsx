@@ -7,7 +7,7 @@ export function V2Pricing() {
   const { pick } = usePhotoPool()
   return (
     <V2Layout>
-      <PageBanner title="Our *packages*" subtitle="Choose the best plan for your event" image={pick(5, "portrait", "banner").url} />
+      <PageBanner title="Our *packages*" subtitle="Choose the best plan for your event" image={pick(5, "portrait", "banner")} />
       <section className="v2-container v2-section">
         <header className="v2-center-title">
           <Tone text="Get *close* to our *offers*" />
@@ -16,7 +16,7 @@ export function V2Pricing() {
       </section>
       <Testimonials />
       <Counters />
-      <Cta image={pick(6, "landscape", "banner").url} />
+      <Cta image={pick(6, "landscape", "banner")} />
     </V2Layout>
   )
 }
@@ -25,11 +25,11 @@ export function V2Testimonials() {
   const { pick } = usePhotoPool()
   return (
     <V2Layout>
-      <PageBanner title="Our *testimonials*" subtitle="Kind words from people we have worked with" image={pick(4, "portrait", "banner").url} />
+      <PageBanner title="Our *testimonials*" subtitle="Kind words from people we have worked with" image={pick(4, "portrait", "banner")} />
       <section className="v2-container v2-section" style={{ paddingBottom: 20 }}>
         <Quotes items={TESTIMONIALS} cols={2} />
       </section>
-      <Cta image={pick(6, "landscape", "banner").url} />
+      <Cta image={pick(6, "landscape", "banner")} />
     </V2Layout>
   )
 }
@@ -38,7 +38,7 @@ export function V2Faqs() {
   const { pick } = usePhotoPool()
   return (
     <V2Layout>
-      <PageBanner title="Common *faqs*" subtitle="Frequently asked questions" image={pick(7, "square", "banner").url} />
+      <PageBanner title="Common *faqs*" subtitle="Frequently asked questions" image={pick(7, "square", "banner")} />
       <section className="v2-container v2-section">
         {FAQS.map((g) => (
           <div key={g.group} className="v2-faqgroup">
@@ -57,7 +57,7 @@ export function V2Faqs() {
           </div>
         ))}
       </section>
-      <Cta image={pick(6, "landscape", "banner").url} />
+      <Cta image={pick(6, "landscape", "banner")} />
       <Testimonials />
       <Counters />
     </V2Layout>

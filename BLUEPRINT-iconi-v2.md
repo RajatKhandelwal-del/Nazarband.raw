@@ -167,3 +167,33 @@ Supabase row-level-security policies already used by the old admin.
 - Blog and detail pages share one template, so every single post, service or workshop shows the same content.
 - The Pinterest icon path is an approximation.
 - The admin was tested against mocked Supabase responses, not a live project: sign-in, the password-reset email and real uploads still need one run-through with real credentials.
+
+## Motion layer
+
+All motion follows techniques in the photos. It is off or simplified for `prefers-reduced-motion`, and
+every effect falls back to ordinary images when WebGL is missing.
+
+| Effect | Where | File |
+| --- | --- | --- |
+| Light-painting ribbon | Hero, follows the pointer and plays on each slide | `v2/motion/lightRibbon.js` |
+| Shutter-drag slide change | Hero | `v2/components/HeroStage.jsx` |
+| Silhouette to daylight | Story section | `v2/components/DawnStory.jsx` (photo ids: `DAWN` in `V2Home.jsx`) |
+| Panning row | Home photo row | `v2/components/PanStrip.jsx` |
+| Thumbnail grows into photo | Every gallery | `v2/components/Lightbox.jsx` |
+| Headings, photo exposure, icons, card edges | Everywhere | `v2/motion/reveals.js`, `v2/motion.css` |
+| Smooth scroll, shutter curtain between pages | Everywhere | `v2/motion/setup.js`, `V2Layout.jsx` |
+
+Hero slides: photos ticked for "Home slideshow" in the admin win. Until someone ticks any, photos titled
+"Light Painting" and "Shutter Drag" lead.
+
+`npm run photos` rebuilds the light copies in `public/photos` from the Supabase originals (read only).
+Focal points and light colours are in `v2/data/photos.generated.json`.
+
+## Admin additions
+
+- **Home page tab** (`admin/PlacesView.jsx`): pick and order photos for each part of the home page. An empty part is filled automatically.
+- **Focal point**: tap the subject in Upload or Edit; every crop is made around it.
+- **Drag to reorder** in the Library. Photos sharing an order number are renumbered on the first move.
+- **Small copies** (480 and 960 px) are uploaded beside each new photo.
+- Needs three new columns: run `frontend/supabase/photo-display-columns.sql` again (safe to repeat). Until then those two options stay hidden.
+- Saves now check that Supabase really changed the rows, because row-level security blocks edits without raising an error.

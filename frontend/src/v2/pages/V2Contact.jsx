@@ -18,7 +18,7 @@ export default function V2Contact() {
 
   return (
     <V2Layout>
-      <PageBanner title="*Contact* us" subtitle="We'd love to hear what you think" image={pick(3, "portrait", "banner").url} />
+      <PageBanner title="*Contact* us" subtitle="We'd love to hear what you think" image={pick(3, "portrait", "banner")} />
 
       <section className="v2-container v2-contact">
         <div>

@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
-import { ExternalLink, FolderOpen, Images, LogOut, Upload, UserRound } from "lucide-react"
+import { ExternalLink, FolderOpen, Images, LayoutTemplate, LogOut, Upload, UserRound } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { useAuth } from "@/lib/AuthContext"
 import { useAdminLibrary } from "./useAdminLibrary"
 import { UiProvider } from "./ui"
 import UploadView from "./UploadView"
 import LibraryView from "./LibraryView"
+import PlacesView from "./PlacesView"
 import { AccountView, CategoriesView, SetupNotice } from "./OtherViews"
 import "../v2.css"
 import "./admin.css"
@@ -18,6 +19,7 @@ const OPENED_FROM_RESET_EMAIL = typeof window !== "undefined" && /type=recovery/
 const TABS = [
   { id: "upload", label: "Upload", Icon: Upload },
   { id: "library", label: "Library", Icon: Images },
+  { id: "places", label: "Home page", Icon: LayoutTemplate },
   { id: "categories", label: "Categories", Icon: FolderOpen },
   { id: "account", label: "Account", Icon: UserRound },
 ]
@@ -49,7 +51,7 @@ function Dashboard() {
       <header className="v2a-top">
         <div className="v2a-top__inner">
           <Link to="/" className="v2a-logo" aria-label="Nazarband site">
-            <img src="/watermark.png" alt="Nazarband" />
+            <img src={`${import.meta.env.BASE_URL}watermark-690.webp`} alt="Nazarband" />
           </Link>
 
           <nav className="v2a-tabs" aria-label="Photo manager">
@@ -80,13 +82,14 @@ function Dashboard() {
       </header>
 
       <main id="v2a-main" className="v2a-main">
-        {!lib.loading && !lib.schemaOk && !lib.error && <SetupNotice />}
+        {!lib.loading && !(lib.schemaOk && lib.extrasOk) && !lib.error && <SetupNotice update={lib.schemaOk} />}
 
         {/* The upload screen stays mounted so a half-finished batch isn't lost when switching tabs. */}
         <div hidden={view !== "upload"}>
           <UploadView lib={lib} goTo={setView} />
         </div>
         {view === "library" && <LibraryView lib={lib} goTo={setView} />}
+        {view === "places" && <PlacesView lib={lib} goTo={setView} />}
         {view === "categories" && <CategoriesView lib={lib} />}
         {view === "account" && <AccountView lib={lib} forceReset={resetting} />}
       </main>

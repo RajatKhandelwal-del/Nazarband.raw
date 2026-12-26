@@ -1,59 +1,40 @@
-import { useCallback, useEffect, useState } from "react"
+import Photo from "../components/Photo"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { Link } from "react-router-dom"
 import { ArrowLeft, ArrowRight, ChevronRight } from "lucide-react"
 import V2Layout from "../components/V2Layout"
 import Lightbox from "../components/Lightbox"
+import HeroStage from "../components/HeroStage"
+import DawnStory from "../components/DawnStory"
+import PanStrip from "../components/PanStrip"
 import {
   Tone,
   TextLink,
   ServiceCards,
-  PhotoGrid,
   Testimonials,
   Counters,
   Cta,
   PostCard,
 } from "../components/Blocks"
 import { usePhotoPool } from "../hooks/useV2Photos"
-import { MARQUEE_WORDS, STORY_TEXT, SERVICES, POSTS } from "../data/dummy"
-
-const reducedMotion = () =>
-  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
-
-// Fading full-screen slideshow (4s per slide, 2.5s cross-fade, slow zoom).
-function HeroSlides({ slides }) {
-  const [active, setActive] = useState(0)
-
-  useEffect(() => {
-    if (reducedMotion() || slides.length < 2) return
-    const id = window.setInterval(() => setActive((a) => (a + 1) % slides.length), 4000)
-    return () => window.clearInterval(id)
-  }, [slides.length])
-
-  return (
-    <div className="v2-hero__slides" aria-hidden="true">
-      {slides.map((s, i) => (
-        <div key={i} className={`v2-hero__slide ${i === active ? "is-active" : ""}`}>
-          <img src={s.url} alt="" fetchPriority={i === 0 ? "high" : "low"} />
-        </div>
-      ))}
-    </div>
-  )
-}
+import { gsap, getLenis, reducedMotion, whileVisible } from "../motion/setup"
+import { MARQUEE_WORDS, SERVICES, POSTS } from "../data/dummy"
 
 // Thumbnail strip along the bottom of the hero (6.5 photos visible).
 function ThumbStrip({ photos }) {
   const [offset, setOffset] = useState(0)
   const [open, setOpen] = useState(null)
+  const trackRef = useRef(null)
   const close = useCallback(() => setOpen(null), [])
   const max = Math.max(0, photos.length - 6)
   const go = (d) => setOffset((o) => (d > 0 ? (o >= max ? 0 : o + 1) : o <= 0 ? max : o - 1))
 
   return (
     <div className="v2-strip">
-      <div className="v2-strip__track" style={{ transform: `translateX(calc(${offset} * -100% / 6.5))` }}>
+      <div ref={trackRef} className="v2-strip__track" style={{ transform: `translateX(calc(${offset} * -100% / 6.5))` }}>
         {photos.map((p, i) => (
-          <button key={i} type="button" className="v2-strip__item" onClick={() => setOpen(i)} aria-label={`View photo ${i + 1} larger`}>
-            <img src={p.url} alt={p.title || ""} loading="lazy" />
+          <button key={i} type="button" className="v2-strip__item" data-lb={i} onClick={() => setOpen(i)} aria-label={`View photo ${i + 1} larger`}>
+            <Photo photo={p} sizes="(max-width: 767px) 40vw, 16vw" />
           </button>
         ))}
       </div>
@@ -63,7 +44,7 @@ function ThumbStrip({ photos }) {
       <button type="button" className="v2-strip__arrow v2-strip__arrow--next" onClick={() => go(1)} aria-label="Next photos">
         <ArrowRight size={36} strokeWidth={1.2} />
       </button>
-      {open !== null && <Lightbox photos={photos} index={open} onClose={close} onChange={setOpen} />}
+      {open !== null && <Lightbox photos={photos} index={open} onClose={close} onChange={setOpen} origins={trackRef} />}
     </div>
   )
 }
@@ -74,8 +55,18 @@ function CardStack({ photos }) {
   const n = photos.length
   const step = (d) => setActive((a) => (a + d + n) % n)
 
+  // swipe or drag the pile, as well as the arrows
+  const start = useRef(null)
+  const down = (e) => (start.current = e.clientX)
+  const up = (e) => {
+    if (start.current === null) return
+    const dx = e.clientX - start.current
+    start.current = null
+    if (Math.abs(dx) > 36) step(dx < 0 ? 1 : -1)
+  }
+
   return (
-    <div className="v2-stack__cards">
+    <div className="v2-stack__cards" data-expose onPointerDown={down} onPointerUp={up} onPointerCancel={() => (start.current = null)}>
       {photos.map((p, i) => {
         const pos = (i - active + n) % n
         return (
@@ -83,12 +74,12 @@ function CardStack({ photos }) {
             key={i}
             className="v2-stack__card"
             style={{
-              transform: `translate(${pos * 40}px, ${-pos * 40}px)`,
+              "--pos": pos,
               zIndex: n - pos,
               opacity: pos < 3 ? 1 : 0,
             }}
           >
-            <img src={p.url} alt={pos === 0 ? p.title || "Featured photograph" : ""} loading="lazy" />
+            <Photo photo={p} alt={pos === 0 ? p.title || "Featured photograph" : ""} sizes="(max-width: 767px) 80vw, 490px" />
           </div>
         )
       })}
@@ -104,19 +95,58 @@ function CardStack({ photos }) {
   )
 }
 
-export default function V2Home() {
-  const { pick } = usePhotoPool()
+// The outlined words. They drift on their own, and scrolling pushes them: faster, and leaning into it.
+function Marquee() {
+  const ref = useRef(null)
+  useEffect(() => {
+    if (reducedMotion()) return
+    const track = ref.current
+    let x = 0
+    let push = 0
+    const setX = gsap.quickSetter(track, "x", "px")
+    const setSkew = gsap.quickSetter(track, "skewX", "deg")
+    return whileVisible(track.parentElement, (_, dt) => {
+      const v = gsap.utils.clamp(-60, 60, getLenis()?.velocity ?? 0)
+      push += (v - push) * (1 - Math.exp(-dt * 6))
+      const half = track.scrollWidth / 2
+      x = gsap.utils.wrap(-half, 0, x - (75 + push * 16) * dt)
+      setX(x)
+      setSkew(push * -0.28)
+    })
+  }, [])
+  return (
+    <div className="v2-marquee" aria-hidden="true">
+      <div className="v2-marquee__track" ref={ref}>
+        {[0, 1].map((copy) =>
+          MARQUEE_WORDS.map((w) => (
+            <span key={`${copy}-${w}`} className="v2-marquee__item">
+              {w}
+            </span>
+          ))
+        )}
+      </div>
+    </div>
+  )
+}
 
-  const slides = [0, 1, 2, 3, 4].map((i) => pick(i, "landscape", "hero"))
-  const strip = Array.from({ length: 9 }, (_, i) => pick(i + 5, "square", "strip"))
-  const stack = Array.from({ length: 5 }, (_, i) => pick(i + 2, "square", "featured"))
-  const grid = Array.from({ length: 6 }, (_, i) => pick(i + 1, "portrait", "grid"))
+// The two frames of the same tomb, by file name in the Supabase "Photos" bucket.
+const DAWN = { dark: "5f553a57-4d84-49af-a2f1-ebdf8b86724f", lit: "0798b3fc-46f3-4719-8102-55c95ff20ef1" }
+
+export default function V2Home() {
+  const { pick, loading, hero, spread, lineup, byFile } = usePhotoPool()
+
+  const slides = hero ?? [0, 1, 2, 3, 4].map((i) => pick(i, "landscape", "hero"))
+  const strip = lineup(9, "strip", 5) ?? Array.from({ length: 9 }, (_, i) => pick(i + 5, "square", "strip"))
+  const stack = lineup(5, "featured", 2) ?? Array.from({ length: 5 }, (_, i) => pick(i + 2, "square", "featured"))
+  const row = spread(8, "grid")
+  const grid = row.length ? row : Array.from({ length: 6 }, (_, i) => pick(i + 1, "portrait", "grid"))
+  const [dark, lit] = [byFile(DAWN.dark), byFile(DAWN.lit)]
 
   return (
     <V2Layout>
       {/* ───────── Hero ───────── */}
       <section className="v2-hero" aria-label="Introduction">
-        <HeroSlides slides={slides} />
+        <HeroStage slides={slides} />
         <div className="v2-hero__wash" />
         <div className="v2-hero__content">
           <Tone as="h1" text="*Memories* in a *snap*" />
@@ -126,29 +156,10 @@ export default function V2Home() {
       </section>
 
       {/* ───────── Story ───────── */}
-      <section className="v2-story">
-        <div className="v2-container v2-story__grid">
-          <Tone text="A *photographic* story…" />
-          <div className="v2-story__cols">
-            {STORY_TEXT.map((t) => (
-              <p key={t}>{t}</p>
-            ))}
-          </div>
-        </div>
-      </section>
+      {!loading && <DawnStory pair={dark && lit ? { dark, lit } : null} />}
 
       {/* ───────── Marquee ───────── */}
-      <div className="v2-marquee" aria-hidden="true">
-        <div className="v2-marquee__track">
-          {[0, 1].map((copy) =>
-            MARQUEE_WORDS.map((w) => (
-              <span key={`${copy}-${w}`} className="v2-marquee__item">
-                {w}
-              </span>
-            ))
-          )}
-        </div>
-      </div>
+      <Marquee />
 
       {/* ───────── Stacked photos + text ───────── */}
       <section className="v2-stack">
@@ -178,12 +189,12 @@ export default function V2Home() {
         </div>
       </section>
 
-      {/* ───────── 6-up photo grid ───────── */}
-      <PhotoGrid photos={grid} />
+      {/* ───────── Panning photo row ───────── */}
+      <PanStrip photos={grid} />
 
       <Testimonials />
       <Counters />
-      <Cta image={pick(7, "landscape", "banner").url} />
+      <Cta image={pick(3, "landscape", "banner")} />
 
       {/* ───────── Recent posts ───────── */}
       <section className="v2-posts">
@@ -193,7 +204,7 @@ export default function V2Home() {
           </header>
           <div className="v2-posts__grid">
             {POSTS.slice(0, 3).map((p, i) => (
-              <PostCard key={p.slug} post={p} image={pick(i + 3, "portrait").url} />
+              <PostCard key={p.slug} post={p} image={pick(i + 3, "portrait")} />
             ))}
           </div>
         </div>

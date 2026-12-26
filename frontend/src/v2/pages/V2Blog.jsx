@@ -1,3 +1,4 @@
+import Photo from "../components/Photo"
 import { Link, useParams } from "react-router-dom"
 import V2Layout from "../components/V2Layout"
 import { PageBanner, PostCard, TextLink, Tone } from "../components/Blocks"
@@ -8,11 +9,11 @@ export function V2Blog() {
   const { pick } = usePhotoPool()
   return (
     <V2Layout>
-      <PageBanner title="Our *blog*" subtitle="Photography news, tips and tricks" image={pick(2, "portrait", "banner").url} />
+      <PageBanner title="Our *blog*" subtitle="Photography news, tips and tricks" image={pick(2, "portrait", "banner")} />
       <div className="v2-container">
         <div className="v2-blogs" style={{ marginTop: -60, position: "relative" }}>
           {POSTS.map((p, i) => (
-            <PostCard key={p.slug} post={p} image={pick(i + 3, "landscape").url} variant="card" />
+            <PostCard key={p.slug} post={p} image={pick(i + 3, "landscape")} variant="card" />
           ))}
         </div>
         <nav className="v2-pager" aria-label="Pagination">
@@ -34,14 +35,14 @@ export function V2Post() {
 
   return (
     <V2Layout>
-      <PageBanner title={post.title.length > 40 ? `*${post.title.split(" ").slice(0, 3).join(" ")}* ${post.title.split(" ").slice(3).join(" ")}` : `*${post.title}*`} subtitle={post.category} image={pick(idx + 3, "landscape").url} tall />
+      <PageBanner title={post.title.length > 40 ? `*${post.title.split(" ").slice(0, 3).join(" ")}* ${post.title.split(" ").slice(3).join(" ")}` : `*${post.title}*`} subtitle={post.category} image={pick(idx + 3, "landscape")} tall />
       <article className="v2-container v2-post-single">
         <div className="v2-post-single__meta">
           <span>{post.category}</span>
           <span>|</span>
           <span>{post.date}</span>
         </div>
-        <img src={pick(idx + 3, "landscape").url} alt="" />
+        <Photo photo={pick(idx + 3, "landscape")} alt="" />
         {POST_BODY.map((t) => (
           <p key={t}>{t}</p>
         ))}
@@ -53,7 +54,7 @@ export function V2Post() {
         </header>
         <div className="v2-posts__grid" style={{ marginTop: 0 }}>
           {POSTS.filter((p) => p !== post).slice(0, 3).map((p, i) => (
-            <PostCard key={p.slug} post={p} image={pick(i + 6, "portrait").url} />
+            <PostCard key={p.slug} post={p} image={pick(i + 6, "portrait")} />
           ))}
         </div>
       </div>

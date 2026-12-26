@@ -20,7 +20,7 @@ export default function V2Gallery() {
 
   return (
     <V2Layout>
-      <PageBanner title="Image *gallery*" subtitle="It takes more than just work with camera" image={pick(0, "portrait", "banner").url} />
+      <PageBanner title="Image *gallery*" subtitle="It takes more than just work with camera" image={pick(0, "portrait", "banner")} />
 
       <div className="v2-container">
         {cats.length > 0 && (
@@ -60,7 +60,7 @@ export default function V2Gallery() {
         )}
       </section>
 
-      <Cta image={pick(6, "landscape", "banner").url} />
+      <Cta image={pick(6, "landscape", "banner")} />
     </V2Layout>
   )
 }

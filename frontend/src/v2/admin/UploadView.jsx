@@ -8,13 +8,15 @@ import {
   orientationAfterRotation,
   prepareImage,
   readDimensions,
+  rotateFocus,
+  smallCopies,
   titleFromFilename,
 } from "./imageTools"
 import { friendlyError } from "./schema"
-import { PlacementPicker, Segmented } from "./ui"
+import { FocusPicker, PlacementPicker, Segmented } from "./ui"
 import { useUi } from "./uiContext"
 
-function UploadCard({ item, schemaOk, locked, onChange, onRotate, onRemove }) {
+function UploadCard({ item, schemaOk, extrasOk, locked, onChange, onRotate, onRemove }) {
   const [preview, setPreview] = useState(null)
 
   // A small preview that already includes the chosen rotation.
@@ -40,7 +42,13 @@ function UploadCard({ item, schemaOk, locked, onChange, onRotate, onRemove }) {
   return (
     <li className={`v2a-ucard ${done ? "is-done" : ""} ${item.status === "error" ? "is-error" : ""}`}>
       <div className="v2a-ucard__photo">
-        {preview ? <img src={preview} alt={`Preview of ${item.file.name}`} /> : <span className="v2a-skeleton" />}
+        {!preview ? (
+          <span className="v2a-skeleton" />
+        ) : extrasOk ? (
+          <FocusPicker url={preview} alt={`Preview of ${item.file.name}`} value={item.focus} onChange={(focus) => onChange({ focus })} disabled={disabled} />
+        ) : (
+          <img src={preview} alt={`Preview of ${item.file.name}`} />
+        )}
         <div className="v2a-ucard__rotate">
           <button type="button" className="v2a-iconbtn" onClick={() => onRotate(-90)} disabled={disabled} aria-label="Rotate left">
             <RotateCcw size={18} />
@@ -49,6 +57,7 @@ function UploadCard({ item, schemaOk, locked, onChange, onRotate, onRemove }) {
             <RotateCw size={18} />
           </button>
         </div>
+        {extrasOk && !done && <p className="v2a-hint">Tap the face or main subject so crops never cut it off.</p>}
       </div>
 
       <div className="v2a-ucard__fields">
@@ -69,7 +78,7 @@ function UploadCard({ item, schemaOk, locked, onChange, onRotate, onRemove }) {
             aria-pressed={item.featured}
             disabled={disabled}
             onClick={() => onChange({ featured: !item.featured })}
-            title="Featured photos are picked first for the home page"
+            title="Featured photos come first in the home page rows"
           >
             <Star size={20} fill={item.featured ? "currentColor" : "none"} />
             <span className="v2a-sr">Featured</span>
@@ -105,6 +114,7 @@ function UploadCard({ item, schemaOk, locked, onChange, onRotate, onRemove }) {
               <PlacementPicker
                 url={preview}
                 orientation={item.orientation}
+                focus={item.focus}
                 value={item.placements}
                 onChange={(placements) => onChange({ placements, touched: true })}
                 disabled={disabled}
@@ -142,6 +152,7 @@ export default function UploadView({ lib, goTo }) {
   const [optimise, setOptimise] = useState(true)
   const [addFirst, setAddFirst] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [progress, setProgress] = useState(null) // { at, of }
   const [dragging, setDragging] = useState(false)
   const inputRef = useRef(null)
 
@@ -171,6 +182,7 @@ export default function UploadView({ lib, goTo }) {
           orientation,
           auto: true,
           placements: recommendedPlacements(orientation),
+          focus: [50, orientation === "portrait" ? 38 : 45],
           touched: false,
           featured: false,
           status: "ready",
@@ -189,9 +201,19 @@ export default function UploadView({ lib, goTo }) {
     update(item.id, {
       rotation,
       orientation,
+      focus: rotateFocus(item.focus, delta),
       ...(item.auto && !item.touched ? { placements: recommendedPlacements(orientation) } : {}),
     })
   }
+
+  // Closing the tab would silently throw the list away, so ask first.
+  const unsaved = queue.some((i) => i.status !== "done")
+  useEffect(() => {
+    if (!unsaved) return
+    const warn = (e) => e.preventDefault()
+    window.addEventListener("beforeunload", warn)
+    return () => window.removeEventListener("beforeunload", warn)
+  }, [unsaved])
 
   const pending = queue.filter((i) => i.status === "ready" || i.status === "error")
   const doneCount = queue.filter((i) => i.status === "done").length
@@ -207,11 +229,15 @@ export default function UploadView({ lib, goTo }) {
     const orders = lib.nextSortOrders(pending.length, addFirst)
     let ok = 0
     for (const [n, item] of pending.entries()) {
+      setProgress({ at: n, of: pending.length })
       update(item.id, { status: "uploading", error: "" })
       try {
         const out = await prepareImage(item.file, { rotation: item.rotation, optimise })
+        const copies = lib.extrasOk ? await smallCopies(out.blob, out.width).catch(() => []) : []
         await lib.uploadPhoto({
           blob: out.blob,
+          copies,
+          focus: item.focus,
           ext: out.ext,
           contentType: out.contentType,
           categoryId,
@@ -231,6 +257,7 @@ export default function UploadView({ lib, goTo }) {
       }
     }
     await lib.refresh()
+    setProgress(null)
     setBusy(false)
     if (ok) ui.success(ok === 1 ? "Photo uploaded and live on the site." : `${ok} photos uploaded and live on the site.`)
   }
@@ -319,6 +346,7 @@ export default function UploadView({ lib, goTo }) {
                 key={item.id}
                 item={item}
                 schemaOk={lib.schemaOk}
+                extrasOk={lib.extrasOk}
                 locked={busy}
                 onChange={(patch) => update(item.id, patch)}
                 onRotate={(d) => rotate(item, d)}
@@ -328,6 +356,7 @@ export default function UploadView({ lib, goTo }) {
           </ul>
 
           <div className="v2a-actionbar">
+            {progress && <progress className="v2a-progress" value={progress.at} max={progress.of} aria-label="Upload progress" />}
             {allDone ? (
               <>
                 <p className="v2a-ok">
@@ -349,7 +378,7 @@ export default function UploadView({ lib, goTo }) {
                   Clear list
                 </button>
                 <button type="button" className="v2a-btn v2a-btn--primary" onClick={uploadAll} disabled={busy || noCategories}>
-                  {busy ? "Uploading…" : `Upload ${pending.length} photo${pending.length === 1 ? "" : "s"}`}
+                  {busy ? `Uploading ${(progress?.at ?? 0) + 1} of ${progress?.of ?? pending.length}…` : `Upload ${pending.length} photo${pending.length === 1 ? "" : "s"}`}
                 </button>
               </>
             )}

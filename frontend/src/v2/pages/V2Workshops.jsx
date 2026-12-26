@@ -1,3 +1,4 @@
+import Photo from "../components/Photo"
 import { Link } from "react-router-dom"
 import { Gem, Camera, BookOpen, Settings, BadgeCheck, UserCheck } from "lucide-react"
 import V2Layout from "../components/V2Layout"
@@ -50,16 +51,16 @@ export function V2Workshops() {
   const { pick } = usePhotoPool()
   return (
     <V2Layout>
-      <PageBanner title="*Workshops*" subtitle="Find your perfect angle, know your lens better" image={pick(2, "portrait", "banner").url} />
+      <PageBanner title="*Workshops*" subtitle="Find your perfect angle, know your lens better" image={pick(2, "portrait", "banner")} />
 
       <section className="v2-container v2-section">
         <div className="v2-split">
           <div>
             <Tone text="*Practical* experience, hands-on help and plenty of coffee." />
-            <img src={pick(8, "landscape").url} alt="" style={{ aspectRatio: "4/3", marginTop: 24 }} loading="lazy" />
+            <Photo photo={pick(8, "landscape")} alt="" style={{ aspectRatio: "4/3", marginTop: 24 }} loading="lazy" />
           </div>
           <div>
-            <img src={pick(9, "portrait").url} alt="" style={{ aspectRatio: "4/3", marginBottom: 28 }} loading="lazy" />
+            <Photo photo={pick(9, "portrait")} alt="" style={{ aspectRatio: "4/3", marginBottom: 28 }} loading="lazy" />
             <p>
               Go behind the scenes and learn to capture the best shots. Our small-group workshops are mostly shooting: you
               will work with real light, real people and honest feedback. Bring a camera, any camera, and we will help you
@@ -77,7 +78,7 @@ export function V2Workshops() {
           {WORKSHOPS.slice(0, 2).map((w, i) => (
             <article key={w.slug} className="v2-wcard">
               <div className="v2-wcard__img">
-                <img src={pick(i + 10, "landscape").url} alt="" loading="lazy" />
+                <Photo photo={pick(i + 10, "landscape")} alt="" loading="lazy" />
                 <span className="v2-ribbon">${w.price}</span>
               </div>
               <div className="v2-wcard__body">
@@ -103,7 +104,7 @@ export function V2Workshops() {
             {WORKSHOPS.slice(2, 5).map((w, i) => (
               <article key={w.slug} className="v2-wgrid__item">
                 <div className="v2-wgrid__img">
-                  <img src={pick(i + 12, "landscape").url} alt="" loading="lazy" />
+                  <Photo photo={pick(i + 12, "landscape")} alt="" loading="lazy" />
                   <span className="v2-ribbon">${w.price}</span>
                 </div>
                 <div className="v2-wgrid__body">
@@ -120,7 +121,7 @@ export function V2Workshops() {
       </section>
 
       <Students />
-      <Cta image={pick(6, "landscape", "banner").url} />
+      <Cta image={pick(6, "landscape", "banner")} />
     </V2Layout>
   )
 }
@@ -129,11 +130,11 @@ export function V2WorkshopSingle() {
   const { pick } = usePhotoPool()
   return (
     <V2Layout>
-      <PageBanner title="Lifestyle *photography*" subtitle="Workshop · $650" image={pick(5, "portrait", "banner").url} />
+      <PageBanner title="Lifestyle *photography*" subtitle="Workshop · $650" image={pick(5, "portrait", "banner")} />
 
       <section className="v2-container v2-section">
         <div className="v2-split">
-          <img src={pick(3, "landscape").url} alt="" style={{ aspectRatio: "4/3" }} loading="lazy" />
+          <Photo photo={pick(3, "landscape")} alt="" style={{ aspectRatio: "4/3" }} loading="lazy" />
           <div>
             <Tone text="Workshop *overview*" />
             <p>
@@ -166,7 +167,7 @@ export function V2WorkshopSingle() {
 
       <Features />
       <Students />
-      <Cta image={pick(6, "landscape", "banner").url} />
+      <Cta image={pick(6, "landscape", "banner")} />
     </V2Layout>
   )
 }
