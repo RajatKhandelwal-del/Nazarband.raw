@@ -29,6 +29,14 @@ html:has(.v2) {
   background: var(--v2-sand);
   color: var(--v2-bg);
   font-size: 12px;
+  white-space: nowrap;
+  opacity: 0.97; /* an opaque full-width bar makes some browsers clip the WebGL canvas behind it */
+}
+@media (max-width: 420px) {
+  .v2-previewbar {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
 }
 
 /* ───────── headings: words rise out of their own line ───────── */
@@ -476,4 +484,69 @@ html:has(.v2) {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+/* ───────── opening sequence ───────── */
+.v2-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 90; /* under the header, so the logo never leaves the corner */
+}
+.v2-intro__stage {
+  position: absolute;
+  inset: 0;
+  background: #000;
+}
+.v2-intro__stage:has(canvas) {
+  background: none; /* the canvas is black except for the aperture */
+}
+.v2-intro__stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.v2 .v2-intro__skip {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: var(--v2-sand);
+  font: 600 16px/1 var(--v2-display);
+  cursor: pointer;
+}
+/* the logo stays; the menu waits until the lens is out of the way */
+.v2:has(.v2-intro) .v2-header :is(.v2-nav, .v2-menu-toggle) {
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
+}
+@media (min-width: 1025px) {
+  .v2-nav {
+    transition: opacity 0.5s;
+  }
+}
+@media (max-width: 767px) {
+  .v2 .v2-intro__skip {
+    right: 8px;
+    bottom: 48px;
+  }
+}
+html[data-intro] .v2-hero .v2-title .v2-word > span {
+  transform: translateY(112%) rotate(3deg) !important;
+  transition: none !important;
+}
+.v2--motion .v2-hero .v2-title[data-in] .v2-word > span {
+  transition-delay: calc(0.35s + var(--n) * 55ms);
+}
+.v2-previewbar button {
+  margin-left: 10px;
+  padding: 6px 12px;
+  border: 0;
+  background: #0b0c0c;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
 }

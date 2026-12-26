@@ -141,7 +141,7 @@ export function Counters({ compact = false }) {
 export function Cta({ image, title = "Capturing the *moments* that *captivate* your *heart*", text = "Tell us about your day, your project or just an idea. We will reply within a working day with dates and a clear quote." }) {
   const ref = useRef(null)
   useEffect(() => {
-    if (reducedMotion()) return
+    if (reducedMotion() || window.matchMedia("(max-width: 767px)").matches) return // phones show it whole and still
     const ctx = gsap.context(() => {
       gsap.fromTo(".v2-cta__bg", { yPercent: -9 }, { yPercent: 9, ease: "none", scrollTrigger: { trigger: ref.current, start: "top bottom", end: "bottom top", scrub: true } })
     }, ref)

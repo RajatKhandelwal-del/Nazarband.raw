@@ -10,7 +10,7 @@ export default function Photo({ photo, sizes = "50vw", alt, className, style, ea
       sizes={photo.srcSet ? sizes : undefined}
       alt={alt ?? photo.title ?? ""}
       className={className}
-      style={{ objectPosition: focusOf(photo), ...style }}
+      style={{ objectPosition: focusOf(photo), "--ar": photo.width && photo.height ? photo.width / photo.height : undefined, ...style }}
       loading={eager ? "eager" : "lazy"}
       decoding="async"
       {...rest}
