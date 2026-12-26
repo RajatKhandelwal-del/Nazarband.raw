@@ -6,9 +6,6 @@ import CountUp from "./CountUp"
 import { ServiceIcon } from "./Icons"
 import { gsap, reducedMotion } from "../motion/setup"
 import { CLIENTS, COUNTERS, TESTIMONIALS } from "../data/dummy"
-import { useV2Photos } from "../hooks/useV2Photos"
-
-const CONTACT_BANNER_PHOTO_ID = "db5e1606-1768-42d6-80eb-e5fab00b17cd"
 
 // "Capturing the *moments* that" → the starred words get the sand accent colour.
 // Every word sits in its own mask so headings can uncover word by word (see motion/reveals.js).
@@ -143,8 +140,6 @@ export function Counters({ compact = false }) {
 // Call to action over a photo that drifts slower than the page.
 export function Cta({ image, title = "Capturing the *moments* that *captivate* your *heart*", text = "Tell us about your day, your project or just an idea. We will reply within a working day with dates and a clear quote." }) {
   const ref = useRef(null)
-  const { photos } = useV2Photos()
-  const ctaImage = photos.find((photo) => photo.id === CONTACT_BANNER_PHOTO_ID) ?? image
   useEffect(() => {
     if (reducedMotion() || window.matchMedia("(max-width: 767px)").matches) return // phones show it whole and still
     const ctx = gsap.context(() => {
@@ -156,7 +151,7 @@ export function Cta({ image, title = "Capturing the *moments* that *captivate* y
   return (
     <section className="v2-cta" ref={ref}>
       <div className="v2-cta__bg">
-        <Photo photo={ctaImage} alt="" sizes="100vw" />
+        <Photo photo={image} alt="" sizes="100vw" />
       </div>
       <div className="v2-cta__wash" />
       <div className="v2-container v2-cta__inner">
