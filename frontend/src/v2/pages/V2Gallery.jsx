@@ -5,7 +5,7 @@ import { PageBanner, Cta } from "../components/Blocks"
 import { useV2Photos, usePhotoPool } from "../hooks/useV2Photos"
 import { DUMMY_CATEGORIES } from "../data/dummy"
 
-const GALLERY_BANNER_PHOTO_ID = "ac2a1beb-b959-4348-8371-9c3b305d0b9e"
+const GALLERY_BANNER_PHOTO_ID = "5f553a57-4d84-49af-a2f1-ebdf8b86724f"
 
 export default function V2Gallery() {
   const [cat, setCat] = useState(null) // category slug
