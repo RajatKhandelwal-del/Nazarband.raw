@@ -27,13 +27,21 @@ export default function DawnStory({ pair }) {
   useEffect(() => {
     if (!ready || reducedMotion()) return
     const ctx = gsap.context(() => {
-      gsap
-        .timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: ref.current, start: "top top", end: "bottom bottom", scrub: 0.6 } })
+      const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: ref.current, start: "top top", end: "bottom bottom", scrub: 0.6, invalidateOnRefresh: true } })
+      tl
         .to(".v2-dawn__text", { yPercent: -18, autoAlpha: 0, duration: 0.22, ease: "power1.in" }, 0.16)
         .fromTo(".v2-dawn__lit", { "--r": "0%" }, { "--r": "165%", duration: 0.52, ease: "power1.inOut" }, 0.34)
         .fromTo(".v2-dawn__flare", { opacity: 0, scale: 0.5 }, { opacity: 0.9, scale: 1.25, duration: 0.24 }, 0.28)
         .to(".v2-dawn__flare", { opacity: 0, scale: 2.1, duration: 0.3 }, 0.52)
         .fromTo(".v2-dawn__frame", { scale: 1.08 }, { scale: 1, duration: 1 }, 0)
+      // on upright screens the picture starts above the text; once the text is gone it takes the middle
+      if (window.matchMedia("(max-aspect-ratio: 4/5)").matches) {
+        const middle = () => {
+          const frame = ref.current.querySelector(".v2-dawn__frame")
+          return (frame.parentElement.clientHeight - frame.offsetHeight) / 2 - frame.offsetTop
+        }
+        tl.to(".v2-dawn__frame", { y: middle, duration: 0.3, ease: "power1.inOut" }, 0.24)
+      }
     }, ref)
     return () => ctx.revert()
   }, [ready])
@@ -49,9 +57,9 @@ export default function DawnStory({ pair }) {
     <section className="v2-dawn" ref={ref}>
       <div className="v2-dawn__stage">
         <div className="v2-dawn__frame">
-          <Photo photo={pair.dark} alt="A domed monument and palm trees in silhouette against a violet sky" sizes="(max-aspect-ratio: 3/2) 130vh, 100vw" />
+          <Photo photo={pair.dark} alt="A domed monument and palm trees in silhouette against a violet sky" sizes="(max-aspect-ratio: 4/5) 158vw, (max-aspect-ratio: 3/2) 150vh, 100vw" />
           <div className="v2-dawn__lit">
-            <Photo photo={pair.lit} alt="The same monument in soft daylight, red sandstone arches and a pale dome" sizes="(max-aspect-ratio: 3/2) 130vh, 100vw" />
+            <Photo photo={pair.lit} alt="The same monument in soft daylight, red sandstone arches and a pale dome" sizes="(max-aspect-ratio: 4/5) 158vw, (max-aspect-ratio: 3/2) 150vh, 100vw" />
           </div>
           <span className="v2-dawn__flare" />
         </div>

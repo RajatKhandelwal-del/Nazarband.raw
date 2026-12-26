@@ -139,16 +139,21 @@ export default function HeroStage({ slides }) {
       load(1).catch(() => {})
 
       const tube = () => Math.min(size.w, size.h) * (small ? 0.3 : 0.24)
+      let drawn = false
       const tick = (_, dt) => {
+        const held = "intro" in document.documentElement.dataset // the lens intro is still closed
+        if (held && drawn) return // nobody can see it: leave the GPU to the lens
+        drawn = true
         clock += dt
-        if (!busy) sinceSlide += dt
+        if (!busy && !held) sinceSlide += dt
         u.uBox.value = [size.w, size.h]
         u.uZoomA.value += dt * 0.0075
         if (busy) u.uZoomB.value += dt * 0.0075
         if (!busy && photos.length > 1 && sinceSlide > HOLD) advance()
 
         // the tube paints on its own on load and with every new slide (this is all touch screens get)
-        if (stroke.wait > 0) stroke.wait -= dt
+        if (held) stroke.wait = 0.9
+        else if (stroke.wait > 0) stroke.wait -= dt
         else if (stroke.u < 1) {
           for (let k = 0; k < 3; k++) {
             stroke.u += dt / 3 / 2.3

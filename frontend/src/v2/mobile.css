@@ -1,0 +1,153 @@
+/* Phones and small tablets. Loaded last. The rule here: show whole photos. Where the desktop layout
+   crops a photo to fill a tall frame, the phone gives the frame the photo's own shape (--ar, set by
+   Photo.jsx) instead. */
+
+@media (max-width: 767px) {
+  /* thumbnails: swipe with a finger instead of tapping arrows that cover the photos */
+  .v2-strip {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .v2-strip::-webkit-scrollbar {
+    display: none;
+  }
+  .v2-strip__track {
+    transform: none !important;
+  }
+  .v2 .v2-strip__item {
+    flex: 0 0 40vw;
+    scroll-snap-align: start;
+  }
+  .v2-strip__item img {
+    filter: none;
+  }
+  .v2-strip__arrow {
+    display: none;
+  }
+
+  /* pile of photos: a wider card, so landscape shots keep their sides */
+  .v2 .v2-stack__cards {
+    height: calc((100vw - 90px) / 1.25);
+  }
+
+  /* sideways row: every photo complete, at its own proportions */
+  .v2-pan {
+    --h: 56svh;
+  }
+  .v2-pan__track {
+    align-items: center;
+  }
+  .v2-pan__track li {
+    height: auto;
+    width: min(84vw, calc(var(--h) * var(--ratio)));
+    max-width: none;
+  }
+
+  /* pictures that sit in the text: uncropped */
+  .v2 :is(.v2-split, .v2-process__grid, .v2-member, .v2-plan, .v2-feature-split) img {
+    width: 100%;
+    height: auto;
+    max-height: 78svh;
+    aspect-ratio: var(--ar, 3 / 2) !important;
+  }
+  .v2 .v2-post {
+    aspect-ratio: 5 / 4;
+  }
+  .v2-banner,
+  .v2-banner--tall {
+    min-height: 330px;
+  }
+
+  /* call to action: the photo first, whole, then the words on a plain ground */
+  .v2-cta {
+    display: block;
+    min-height: 0;
+    background: var(--v2-bg);
+  }
+  .v2-cta__bg {
+    position: relative;
+    inset: auto;
+    aspect-ratio: 3 / 2;
+  }
+  .v2-cta__wash {
+    inset: 0 0 auto;
+    aspect-ratio: 3 / 2;
+    background: linear-gradient(transparent 58%, var(--v2-bg));
+  }
+  .v2 .v2-cta__inner {
+    padding-block: 8px 64px;
+  }
+
+  /* the three numbers side by side */
+  .v2 .v2-counters__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .v2 .v2-counter__num {
+    font-size: clamp(38px, 12vw, 52px);
+    -webkit-text-stroke-width: 1.5px;
+  }
+  .v2 .v2-counter__label {
+    font-size: 14px;
+  }
+
+  /* timeline: one complete step per swipe, no half-cut neighbour */
+  .v2 .v2-tl {
+    flex-basis: 100%;
+  }
+
+  /* links are easy to hit without looking bigger */
+  .v2 :is(.v2-iconlist a, .v2-textlink, .v2-readmore, .v2-backlink) {
+    position: relative;
+  }
+  .v2 :is(.v2-iconlist a, .v2-textlink, .v2-readmore, .v2-backlink)::after {
+    content: "";
+    position: absolute;
+    inset: -10px -8px;
+  }
+  .v2 .v2-iconlist li {
+    min-height: 44px;
+    margin-block: 0;
+    align-items: center;
+  }
+  .v2 :is(.v2-socialrow a) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* Upright screens: the monument scene keeps the whole building and its palms, on black. */
+@media (max-aspect-ratio: 4/5) {
+  .v2-dawn {
+    height: 260vh;
+  }
+  .v2-dawn__frame {
+    top: 7svh;
+    width: 158vw;
+    translate: -50% 0;
+    -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+    mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+  }
+}
+
+/* Phones held sideways: the hero has to fit in very little height. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .v2 .v2-hero__content {
+    padding: 84px 24px 20px;
+  }
+  .v2 .v2-hero h1.v2-title {
+    font-size: 48px;
+  }
+  .v2 .v2-strip__item {
+    flex-basis: 15vw;
+  }
+  .v2-pan {
+    --h: 74svh;
+  }
+  .v2-dawn__text .v2-story__cols {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+}

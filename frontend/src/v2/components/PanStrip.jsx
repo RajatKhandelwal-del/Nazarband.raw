@@ -131,7 +131,7 @@ export default function PanStrip({ photos }) {
         <div className="v2-pan__scroller">
           <ul ref={trackRef} className="v2-pan__track">
             {photos.map((p, i) => (
-              <li key={i} style={{ "--ratio": Math.max(0.62, Math.min(1.5, p.width && p.height ? p.width / p.height : 0.7)) }}>
+              <li key={i} style={{ "--ratio": Math.max(0.56, Math.min(1.5, p.width && p.height ? p.width / p.height : 0.7)) }}>
                 <button type="button" className="v2-pan__frame" data-lb={i} onClick={() => setOpen(i)} aria-label={`View ${p.title || "photo"} larger`}>
                   <Photo photo={p} sizes="(max-width: 1024px) 80vw, 60vw" />
                 </button>

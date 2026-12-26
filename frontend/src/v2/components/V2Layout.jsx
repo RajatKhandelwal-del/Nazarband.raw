@@ -8,6 +8,7 @@ import { gsap, getLenis, reducedMotion, ScrollTrigger, startSmoothScroll } from 
 import { startReveals } from "../motion/reveals"
 import "../v2.css"
 import "../motion.css"
+import "../mobile.css"
 
 export function Logo() {
   return (
@@ -28,6 +29,7 @@ function Header() {
       const y = window.scrollY
       if (Math.abs(y - last) < 6) return
       const el = ref.current
+      if (!el) return // the page is being replaced
       el.toggleAttribute("data-solid", y > 140)
       el.toggleAttribute("data-away", y > last && y > 260 && !el.contains(document.activeElement))
       last = y
@@ -248,7 +250,7 @@ export default function V2Layout({ children }) {
         Skip to content
       </a>
       <Header />
-      {import.meta.env.VITE_PREVIEW && <p className="v2-previewbar">Preview: sample text, reviews and numbers</p>}
+      {import.meta.env.VITE_PREVIEW && <p className="v2-previewbar">Preview: sample text, reviews and numbers <button type="button" onClick={() => window.dispatchEvent(new Event("v2:intro"))}>Replay lens intro</button></p>}
       <main id="v2-main">{children}</main>
       <Footer />
     </div>

@@ -23,14 +23,7 @@ export const NAV = [
       { label: "Single Service", to: "/services/wedding-moment" },
     ],
   },
-  {
-    label: "Workshops",
-    to: "/workshops",
-    children: [
-      { label: "Workshops", to: "/workshops" },
-      { label: "Single Workshop", to: "/workshops/lifestyle-photography" },
-    ],
-  },
+  { label: "Gallery", to: "/gallery" },
   {
     label: "Pages",
     children: [
@@ -38,7 +31,6 @@ export const NAV = [
       { label: "Work Process", to: "/process" },
       { label: "Blog", to: "/blog" },
       { label: "Single Post", to: "/blog/how-to-do-panning-photography" },
-      { label: "Gallery", to: "/gallery" },
       { label: "Pricing", to: "/pricing" },
       { label: "Testimonials", to: "/testimonials" },
       { label: "FAQs", to: "/faqs" },

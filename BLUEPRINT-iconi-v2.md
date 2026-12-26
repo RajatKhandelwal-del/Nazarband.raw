@@ -197,3 +197,9 @@ Focal points and light colours are in `v2/data/photos.generated.json`.
 - **Small copies** (480 and 960 px) are uploaded beside each new photo.
 - Needs three new columns: run `frontend/supabase/photo-display-columns.sql` again (safe to repeat). Until then those two options stay hidden.
 - Saves now check that Supabase really changed the rows, because row-level security blocks edits without raising an error.
+
+## Lens intro, menu and phone layout (26 Dec 2026)
+
+- **Lens intro**: `src/v2/components/LensIntro.jsx` + `src/v2/motion/lens.js` (Three.js, loaded only when it plays). Home page only, plays on every load or refresh (not when moving between pages), can be skipped, and is off for visitors who ask for reduced motion. To remove it, delete `<LensIntro />` from `V2Home.jsx`.
+- **Menu**: `NAV` in `src/v2/data/dummy.js`. Gallery is a top-level item in place of Workshops. The `/workshops` pages still exist but nothing in the menu links to them.
+- **Phones**: `src/v2/mobile.css`, loaded last. `Photo.jsx` sets `--ar` (the photo's own shape) so photos inside text show uncropped below 768px.

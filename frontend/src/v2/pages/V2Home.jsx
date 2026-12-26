@@ -4,6 +4,7 @@ import { Link } from "react-router-dom"
 import { ArrowLeft, ArrowRight, ChevronRight } from "lucide-react"
 import V2Layout from "../components/V2Layout"
 import Lightbox from "../components/Lightbox"
+import LensIntro from "../components/LensIntro"
 import HeroStage from "../components/HeroStage"
 import DawnStory from "../components/DawnStory"
 import PanStrip from "../components/PanStrip"
@@ -144,6 +145,7 @@ export default function V2Home() {
 
   return (
     <V2Layout>
+      <LensIntro />
       {/* ───────── Hero ───────── */}
       <section className="v2-hero" aria-label="Introduction">
         <HeroStage slides={slides} />
