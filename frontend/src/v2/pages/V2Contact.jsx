@@ -2,12 +2,16 @@ import { useState } from "react"
 import V2Layout from "../components/V2Layout"
 import { PageBanner, Tone, Testimonials, Counters } from "../components/Blocks"
 import { SocialIcon } from "../components/Icons"
-import { usePhotoPool } from "../hooks/useV2Photos"
+import { usePhotoPool, useV2Photos } from "../hooks/useV2Photos"
 import { BRAND, SOCIALS } from "../data/dummy"
+
+const CONTACT_BANNER_PHOTO_ID = "db5e1606-1768-42d6-80eb-e5fab00b17cd"
 
 export default function V2Contact() {
   const { pick } = usePhotoPool()
+  const { photos } = useV2Photos()
   const [sent, setSent] = useState(false)
+  const contactBanner = photos.find((photo) => photo.id === CONTACT_BANNER_PHOTO_ID) ?? pick(3, "portrait", "banner")
 
   // Front-end only: there's no endpoint to receive enquiries yet.
   const submit = (e) => {
@@ -18,7 +22,7 @@ export default function V2Contact() {
 
   return (
     <V2Layout>
-      <PageBanner title="*Contact* us" subtitle="We'd love to hear what you think" image={pick(3, "portrait", "banner")} />
+      <PageBanner title="*Contact* us" subtitle="We'd love to hear what you think" image={contactBanner} />
 
       <section className="v2-container v2-contact">
         <div>
